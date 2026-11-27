@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.log
+.env
+web/dist/
+web/node_modules/
+coverage/

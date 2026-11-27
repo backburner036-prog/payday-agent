@@ -1,0 +1,28 @@
+{
+  "name": "payday-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Payday Agent — autonomous agent that splits payday 50/30/20 and swaps each slice to a target asset via Uniswap V3 on Sepolia, with safety guardrails.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx agent/cli.ts",
+    "payday": "tsx agent/cli.ts payday",
+    "quote": "tsx agent/cli.ts quote",
+    "test": "vitest run",
+    "test:integration": "RUN_INTEGRATION=1 vitest run test/integration",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@uniswap/sdk-core": "^7.3.0",
+    "@uniswap/v3-sdk": "^3.27.0",
+    "ethers": "^6.13.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

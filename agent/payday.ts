@@ -1,0 +1,169 @@
+// SPDX-License-Identifier: MIT
+/**
+ * Payday orchestration — the agent loop.
+ *
+ * payday(amount) -> split 50/30/20 -> quote each swap slice on-chain ->
+ * policy-check each slice -> (dry-run) report the execution plan, or
+ * (--execute, dryRun=false, PRIVATE_KEY set) send the swaps.
+ *
+ * Triggers (payday.ts only wires the manual one; schedule/event triggers
+ * are the same function called from elsewhere):
+ *   - manual: CLI `payday --amount 0.1`
+ *   - (planned) schedule / deposit event — see docs/SUBMISSION.md
+ */
+
+import { JsonRpcProvider, Wallet, formatUnits, parseUnits } from "ethers";
+import { ADDRESSES, SEPOLIA_RPC_URL, TOKEN_SYMBOLS } from "./addresses.js";
+import { defaultPlan, splitAmount, type SplitPlan } from "./plan.js";
+import { checkSlice, DEFAULT_POLICY, type Policy } from "./policy.js";
+import { getProvider, quoteBestFee, type Quote } from "./quote.js";
+import { buildSwapCalldata, executeSwap, type DryRunSwap, type SwapResult } from "./executor.js";
+
+export interface SliceReport {
+  bucket: string;
+  amountIn: string;
+  targetToken: string;
+  targetSymbol: string;
+  isHold: boolean;
+  quote: (Quote & { amountOutHuman: string }) | null;
+  quoteError?: string;
+  policy: { ok: boolean; reason?: string };
+  execution: DryRunSwap | SwapResult | { skipped: true; reason: string };
+}
+
+export interface PaydayReport {
+  chainId: number;
+  rpcUrl: string;
+  inputToken: string;
+  amountInTotal: string;
+  amountInTotalHuman: string;
+  dryRun: boolean;
+  executedAt: string;
+  slices: SliceReport[];
+  /** JSON-safe summary for the dashboard. */
+  summary: {
+    swapsQuoted: number;
+    swapsBlocked: number;
+    holds: number;
+    executed: number;
+  };
+}
+
+export interface PaydayOptions {
+  rpcUrl?: string;
+  policy?: Partial<Policy>;
+  execute?: boolean;
+  privateKey?: string;
+  plan?: SplitPlan;
+  /** Optional extra context for the report (e.g. trigger source). */
+  trigger?: string;
+}
+
+export function formatAmount(raw: bigint, token: string): string {
+  const decimals = token.toLowerCase() === ADDRESSES.USDC.toLowerCase() ? 6 : 18;
+  return formatUnits(raw, decimals);
+}
+
+export function symbolOf(token: string): string {
+  return TOKEN_SYMBOLS[token] ?? TOKEN_SYMBOLS[token.toLowerCase()] ?? token.slice(0, 10);
+}
+
+export async function runPayday(amountEth: string, opts: PaydayOptions = {}): Promise<PaydayReport> {
+  const rpcUrl = opts.rpcUrl ?? SEPOLIA_RPC_URL;
+  const provider: JsonRpcProvider = getProvider(rpcUrl);
+  const plan: SplitPlan =
+    opts.plan ?? defaultPlan(ADDRESSES.WETH, ADDRESSES.USDC, ADDRESSES.DAI);
+  const policy: Policy = {
+    ...DEFAULT_POLICY,
+    allowlist: [ADDRESSES.WETH, ADDRESSES.USDC, ADDRESSES.DAI],
+    ...(opts.policy ?? {}),
+  };
+  const dryRun = !(opts.execute === true && policy.dryRun === false);
+
+  const total = parseUnits(amountEth, 18); // payday arrives as ETH, counted in WETH units
+  const slices = splitAmount(plan, total);
+
+  let signer: Wallet | null = null;
+  if (!dryRun) {
+    if (!opts.privateKey) throw new Error("execution requested but no private key provided (set PRIVATE_KEY)");
+    signer = new Wallet(opts.privateKey, provider);
+  }
+
+  const reports: SliceReport[] = [];
+  let executed = 0;
+  for (const slice of slices) {
+    const base: Omit<SliceReport, "execution" | "policy" | "quote"> = {
+      bucket: slice.bucket.name,
+      amountIn: slice.amountIn.toString(),
+      targetToken: slice.bucket.targetToken,
+      targetSymbol: symbolOf(slice.bucket.targetToken),
+      isHold: slice.isHold,
+    };
+    if (slice.isHold) {
+      reports.push({
+        ...base,
+        quote: null,
+        policy: { ok: true },
+        execution: { skipped: true, reason: "hold bucket — no swap needed" },
+      });
+      continue;
+    }
+    let quote: Quote | null = null;
+    let quoteError: string | undefined;
+    try {
+      quote = await quoteBestFee(provider, plan.inputToken, slice.bucket.targetToken, slice.amountIn);
+      if (!quote) quoteError = "no Uniswap V3 pool quoted for this pair (all fee tiers failed)";
+    } catch (e) {
+      quoteError = e instanceof Error ? e.message : String(e);
+    }
+    // Note: expectedOut == quotedOut here, so the quote-move check inside
+    // checkSlice is vacuous at plan time. Real slippage enforcement is
+    // on-chain: amountOutMinimum = quote * (1 - maxSlippageBps) in the
+    // executor, so the swap reverts if the pool moves past it. The
+    // quote-move branch of checkSlice is exercised in unit tests and is
+    // used by callers that re-quote immediately before sending.
+    const policyVerdict = quote
+      ? checkSlice(policy, plan.inputToken, slice.bucket.targetToken, slice.amountIn, quote.amountOut, quote.amountOut)
+      : { ok: false as const, reason: quoteError ?? "no quote" };
+    const policyField: { ok: boolean; reason?: string } = policyVerdict.ok
+      ? { ok: true }
+      : { ok: false, reason: (policyVerdict as { reason: string }).reason };
+
+    let execution: SliceReport["execution"];
+    if (!quote || !policyVerdict.ok) {
+      execution = { skipped: true, reason: policyField.reason ?? "blocked" };
+    } else if (dryRun) {
+      execution = await buildSwapCalldata(quote, signer?.address ?? "0x0000000000000000000000000000000000000000", policy.maxSlippageBps);
+    } else {
+      const result = await executeSwap(provider, signer!, quote, policy.maxSlippageBps);
+      executed += 1;
+      execution = result;
+    }
+    reports.push({
+      ...base,
+      quote: quote
+        ? { ...quote, amountOutHuman: formatAmount(quote.amountOut, slice.bucket.targetToken) }
+        : null,
+      quoteError,
+      policy: policyField,
+      execution,
+    });
+  }
+
+  return {
+    chainId: 11155111,
+    rpcUrl,
+    inputToken: plan.inputToken,
+    amountInTotal: total.toString(),
+    amountInTotalHuman: `${amountEth} WETH`,
+    dryRun,
+    executedAt: new Date().toISOString(),
+    slices: reports,
+    summary: {
+      swapsQuoted: reports.filter((r) => r.quote !== null).length,
+      swapsBlocked: reports.filter((r) => !r.policy.ok).length,
+      holds: reports.filter((r) => r.isHold).length,
+      executed,
+    },
+  };
+}
