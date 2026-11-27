@@ -1,0 +1,116 @@
+# Payday Agent — ETHGlobal Agentic Markets (Uniswap track)
+
+**One line:** an autonomous agent that, the moment payday lands, splits it **50/30/20** and swaps each slice to its target asset via **Uniswap V3 on Sepolia** — with hard guardrails so it can never drain a wallet.
+
+Built for [ETHGlobal Agentic Markets](https://ethglobal.com/events/agentic-markets) (3–10 Dec 2026), **Uniswap track only** ($5,000). Apply closes 2 Dec 2026 17:00 UTC; submit closes 6 Dec 2026 17:00 UTC.
+
+## What it does
+
+```
+payday (0.1 WETH) ──► split 50/30/20 ──► quote each slice on-chain
+   needs    50%  ──► swap WETH → USDC   (QuoterV2 best fee tier)
+   savings  30%  ──► swap WETH → DAI    (QuoterV2 best fee tier)
+   fun      20%  ──► hold WETH          (no swap)
+                    ──► policy check ──► dry-run report, or --execute → SwapRouter02
+```
+
+- **Real execution, not a price dashboard.** Quotes come from Uniswap V3 `QuoterV2` on Sepolia (a free `eth_call`, no API key, no funds), and swaps go through `SwapRouter02.exactInputSingle` with an on-chain `amountOutMinimum`. Verified end-to-end on an Anvil Sepolia fork: two real V3 swaps, receipts on the fork (see [Proof](#proof)).
+- **Guardrails (the point of the project).** Per-tx cap (default 0.5 WETH), max slippage 0.5% enforced on-chain via `amountOutMinimum`, token allowlist (WETH/USDC/DAI only), and **dry-run by default** — execution needs `PAYDAY_DRY_RUN=0` + `--execute` + `PRIVATE_KEY`, all three.
+- **Dashboard.** Vite + React static app: edit the plan, preview the split, see quotes, policy verdicts and the execution log.
+
+## Uniswap integration — where to look
+
+| Piece | File | Lines / notes |
+|---|---|---|
+| Verified Sepolia addresses (Factory, QuoterV2, SwapRouter02, WETH/USDC/DAI) | `agent/addresses.ts` | header documents every source + on-chain verification |
+| On-chain quote via QuoterV2 (`quoteExactInputSingle`, best of fee tiers 500/3000/10000) | `agent/quote.ts` | `quoteBestFee()`, `quoteSingleTier()` |
+| Swap execution via SwapRouter02 (`exactInputSingle`, `amountOutMinimum`) | `agent/executor.ts` | `executeSwap()`, `buildSwapCalldata()` |
+| Optional Uniswap API client (only when `UNISWAP_API_KEY` is set) | `agent/uniswap-api.ts` | `apiQuote()` — never on the critical path |
+| Orchestration: split → quote → policy → execute/report | `agent/payday.ts` | `runPayday()` |
+| Split math (50/30/20, dust to last bucket) | `agent/plan.ts` | `splitAmount()` |
+| Guardrails | `agent/policy.ts` | `checkSlice()`, `amountOutMinimum()` |
+
+**Verified addresses (Sepolia, chainId 11155111)** — sources in `agent/addresses.ts`:
+- QuoterV2 `0xEd1f6473345F45b75F8179591dd5bA1888cf2FB3`, SwapRouter02 `0x3bFA4769FB09eefC5a80d6E87c3B9C650f7Ae48E`, V3 Factory `0x0227628f3F023bb0B980b67D528571c95c6DaC1c` — Uniswap official deployments feed (`developers.uniswap.org/deployments.json`, generated 2026-11-09).
+- WETH `0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14`, USDC `0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238`, DAI `0x68194a729C2450ad26072b3D33ADaCbcef39D574` — verified on-chain via `symbol()`/`name()`/`decimals()` + `Factory.getPool()` non-zero for fee tiers 500/3000/10000 (27 Nov 2026). No address in this repo is a guess.
+
+## Quickstart
+
+```bash
+npm install
+npm test                    # 11 unit tests, no network
+npm run quote -- --amount 0.1
+npm run payday -- --amount 0.1 --out docs/dry-run-20261127.json   # dry-run (default)
+npm run test:integration    # real V3 swaps on an Anvil Sepolia fork (~2 min, needs anvil)
+cd web && npm install && npm run build && npm run preview   # dashboard at localhost:4173
+```
+
+To run the dashboard with fresh data, copy the latest report first:
+```bash
+npm run payday -- --amount 0.1 --out web/public/report.json
+```
+
+**Real Sepolia execution (stretch, testnet only)** — needs Sepolia ETH for gas + WETH; the agent never touches mainnet or real funds:
+```bash
+PAYDAY_DRY_RUN=0 PRIVATE_KEY=0x... npm run payday -- --amount 0.1 --execute
+```
+
+## Proof
+
+### Live Sepolia quote (27 Nov 2026, QuoterV2, no API key, no funds)
+
+`npm run quote -- --amount 0.1` against `https://ethereum-sepolia-rpc.publicnode.com`:
+
+| Bucket | In | Out | Fee tier | Gas est |
+|---|---|---|---|---|
+| needs | 0.05 WETH | 2259.100466 USDC | 10000 (1%) | 114,185 |
+| savings | 0.03 WETH | 4663.771906285388535122 DAI | 3000 (0.3%) | 217,740 |
+| fun | 0.02 WETH | hold — no swap | — | — |
+
+Full machine-readable report: [`docs/dry-run-20261127.json`](docs/dry-run-20261127.json) (also rendered by the dashboard as `web/public/report.json`).
+
+> Honest note: Sepolia pool prices are **testnet prices, not real-market prices** — 0.05 WETH quoting ≈ 2,259 USDC implies ~$45k/ETH. The pools are real and liquid; their prices are just testnet-junk. Nothing here is a real-market price claim.
+
+### Real swaps on an Anvil Sepolia fork (`npm run test:integration`, 27 Nov 2026)
+
+Wrap 1 ETH → WETH, run the agent with `--execute` on the fork:
+
+| Bucket | Result |
+|---|---|
+| needs | tx `0x1a50b142cdd27da13b6fc85c2bf2066a408807ad16b3793f90551a037dca17a6`, fork block 12221106 |
+| savings | tx `0x6eef1960f394ac0fce4b3e9f2294aee2a6a6c673501c4d08e303eb75dcd8365a`, fork block 12221108 |
+| Final balances | USDC **2279.09519**, DAI **4663.771906285388535122**, WETH **0.92** (= 1 − 0.05 − 0.03; 0.02 fun held) |
+
+These tx hashes live **only on the local Anvil fork**, not on Sepolia — they prove the swap code path against real Sepolia pool state, not a Sepolia submission. A real Sepolia swap is a stretch goal pending testnet funds (see `docs/SUBMISSION.md`).
+
+## Design decisions
+
+- **QuoterV2 on-chain is the primary pricing path; the Uniswap API is optional.** The API without a key returns `{"errorCode":"ACCESS_DENIED"}` (verified 27 Nov 2026) — an agent that only works with a key is a demo that only works for the author. See `FEEDBACK.md`.
+- **Slippage is enforced on-chain, not just checked in JS.** `amountOutMinimum = quote × (1 − 0.5%)` is passed to the router, so the swap reverts if the pool moves past it.
+- **No custom contracts in v1.** The agent is off-chain + dashboard + tests. A custom Splitter contract is a stretch goal only — it must never block submission.
+
+## Reuse disclosure (honest)
+
+The 50/30/20 split arithmetic (basis points summing to 10,000; integer-division dust to the last bucket) is adapted from `payday-splitter` (`src/PaydaySplitter.sol`, a Reactive Network submission for a different hackathon). Everything else — chain (Sepolia vs Unichain Sepolia), execution (Uniswap V3 swaps vs Reactive callbacks), repo, agent, dashboard — is new. Full disclosure in [`AI_USAGE.md`](AI_USAGE.md).
+
+## Repo layout
+
+```
+agent/          TypeScript agent core (plan, quote, policy, executor, payday, cli, uniswap-api, addresses)
+web/            Vite + React dashboard (static)
+test/           vitest: unit (no network) + integration (Anvil Sepolia fork)
+docs/           dry-run proof, demo script, submission notes
+README.md  FEEDBACK.md  AI_USAGE.md  LICENSE  PLAN.md
+```
+
+## Submission checklist
+
+- [x] Public repo, real commit history (27 Nov 2026 →)
+- [x] README points at the Uniswap integration (table above)
+- [x] `FEEDBACK.md` in repo root (Uniswap API + Developer Platform + SDK experience)
+- [ ] Uniswap Developer Feedback Form (fill at submit time — browser step)
+- [x] Dashboard runs locally (build verified, serves `report.json`)
+- [ ] Demo video 2–4 min, ≥720p, human narration — script in `docs/demo-script.md`; screen capture + voice = human step
+- [x] `AI_USAGE.md` + reuse disclosure
+- [x] `npm test` green + integration green on Anvil fork
+- [ ] Sepolia tx hash (stretch — needs testnet funds) OR on-chain quote + dry-run log (have this)
