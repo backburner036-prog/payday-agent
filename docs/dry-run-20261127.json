@@ -1,0 +1,94 @@
+{
+  "chainId": 11155111,
+  "rpcUrl": "https://ethereum-sepolia-rpc.publicnode.com",
+  "inputToken": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+  "amountInTotal": "100000000000000000",
+  "amountInTotalHuman": "0.1 WETH",
+  "dryRun": true,
+  "executedAt": "2026-11-27T04:24:47.025Z",
+  "slices": [
+    {
+      "bucket": "needs",
+      "amountIn": "50000000000000000",
+      "targetToken": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+      "targetSymbol": "USDC",
+      "isHold": false,
+      "quote": {
+        "tokenIn": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+        "tokenOut": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+        "amountIn": "50000000000000000",
+        "amountOut": "2259100466",
+        "fee": 10000,
+        "gasEstimate": "114185",
+        "source": "quoter-v2",
+        "amountOutHuman": "2259.100466"
+      },
+      "policy": {
+        "ok": true
+      },
+      "execution": {
+        "dryRun": true,
+        "tokenIn": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+        "tokenOut": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+        "amountIn": "50000000000000000",
+        "amountOut": "2259100466",
+        "amountOutMinimum": "2247804963",
+        "fee": 10000,
+        "router": "0x3bFA4769FB09eefC5a80d6E87c3B9C650f7Ae48E",
+        "calldata": "0x04e45aaf000000000000000000000000fff9976782d46cc05630d1f6ebab18b2324d6b140000000000000000000000001c7d4b196cb0c7b01d743fbc6116a902379c72380000000000000000000000000000000000000000000000000000000000002710000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b1a2bc2ec500000000000000000000000000000000000000000000000000000000000085fac8230000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "bucket": "savings",
+      "amountIn": "30000000000000000",
+      "targetToken": "0x68194a729C2450ad26072b3D33ADaCbcef39D574",
+      "targetSymbol": "DAI",
+      "isHold": false,
+      "quote": {
+        "tokenIn": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+        "tokenOut": "0x68194a729C2450ad26072b3D33ADaCbcef39D574",
+        "amountIn": "30000000000000000",
+        "amountOut": "4663771906285388535122",
+        "fee": 3000,
+        "gasEstimate": "217740",
+        "source": "quoter-v2",
+        "amountOutHuman": "4663.771906285388535122"
+      },
+      "policy": {
+        "ok": true
+      },
+      "execution": {
+        "dryRun": true,
+        "tokenIn": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+        "tokenOut": "0x68194a729C2450ad26072b3D33ADaCbcef39D574",
+        "amountIn": "30000000000000000",
+        "amountOut": "4663771906285388535122",
+        "amountOutMinimum": "4640453046753961592446",
+        "fee": 3000,
+        "router": "0x3bFA4769FB09eefC5a80d6E87c3B9C650f7Ae48E",
+        "calldata": "0x04e45aaf000000000000000000000000fff9976782d46cc05630d1f6ebab18b2324d6b1400000000000000000000000068194a729c2450ad26072b3d33adacbcef39d5740000000000000000000000000000000000000000000000000000000000000bb80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006a94d74f4300000000000000000000000000000000000000000000000000fb8f3903d94906467e0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "bucket": "fun",
+      "amountIn": "20000000000000000",
+      "targetToken": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+      "targetSymbol": "WETH",
+      "isHold": true,
+      "quote": null,
+      "policy": {
+        "ok": true
+      },
+      "execution": {
+        "skipped": true,
+        "reason": "hold bucket — no swap needed"
+      }
+    }
+  ],
+  "summary": {
+    "swapsQuoted": 2,
+    "swapsBlocked": 0,
+    "holds": 1,
+    "executed": 0
+  }
+}
