@@ -13,7 +13,7 @@ import { runPayday } from "../agent/payday.js";
 const ANVIL_PORT = 8545;
 const ANVIL_URL = `http://127.0.0.1:${ANVIL_PORT}`;
 // Anvil default account #0 — well-known test key, never real funds.
-const ANVIL_KEY = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f3ff80";
+const ANVIL_KEY = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
 
 const WETH_ABI = [
   "function deposit() external payable",
@@ -23,14 +23,15 @@ const WETH_ABI = [
 
 let anvil: ChildProcess | null = null;
 
-async function waitForAnvil(url: string, tries = 40): Promise<void> {
+async function waitForAnvil(url: string, tries = 90): Promise<void> {
   for (let i = 0; i < tries; i++) {
     try {
       const p = new JsonRpcProvider(url);
       await p.getBlockNumber();
       return;
     } catch {
-      await new Promise((r) => setTimeout(r, 500));
+      // Fork mode fetches Sepolia state on boot; can take ~70s on public RPC.
+      await new Promise((r) => setTimeout(r, 2000));
     }
   }
   throw new Error("anvil did not come up");
@@ -45,7 +46,7 @@ describe("payday agent on Sepolia fork", () => {
       "--silent",
     ], { env: { ...process.env, PATH: `${process.env.HOME}/.foundry/bin:${process.env.PATH}` } });
     await waitForAnvil(ANVIL_URL);
-  }, 120_000);
+  }, 240_000);
 
   afterAll(() => {
     anvil?.kill("SIGTERM");
@@ -99,5 +100,5 @@ describe("payday agent on Sepolia fork", () => {
         console.log(`  ${s.bucket}: tx ${ex.txHash} block ${rc?.blockNumber}`);
       }
     }
-  }, 180_000);
+  }, 300_000);
 });

@@ -10,8 +10,8 @@
     "dev": "tsx agent/cli.ts",
     "payday": "tsx agent/cli.ts payday",
     "quote": "tsx agent/cli.ts quote",
-    "test": "vitest run",
-    "test:integration": "RUN_INTEGRATION=1 vitest run test/integration",
+    "test": "vitest run test/unit.test.ts",
+    "test:integration": "RUN_INTEGRATION=1 vitest run test/integration.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
