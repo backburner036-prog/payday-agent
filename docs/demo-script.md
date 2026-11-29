@@ -18,9 +18,14 @@ Show: README header + the split diagram.
 ### 0:20–1:10 — Live quote on Sepolia (terminal)
 Run: `npm run quote -- --amount 0.1`
 > "No API key, no funds, no account. The agent asks Uniswap's Quoter on
-> Sepolia directly. Fifty percent — needs — becomes twenty-two fifty-nine
+> Sepolia directly. Fifty percent — needs — becomes thirty-seven thirty-one
 > USDC. Thirty percent — savings — becomes forty-six sixty-three DAI.
 > Twenty percent stays as WETH. Every quote is a free on-chain read."
+
+> Numbers above are the live 29 Nov 2026 quote (0.05 WETH → 3,731.60 USDC,
+> fee 0.05%). Testnet pool prices drift daily — re-run `npm run quote`
+> right before recording and read the numbers off the screen, do not trust
+> this script's figures.
 
 Show the real output. Point at the fee tiers (best of 500 / 3000 / 10000).
 

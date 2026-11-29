@@ -143,7 +143,7 @@ export default function App() {
               </tbody>
             </table>
             <p style={{ fontSize: 13, color: "#555" }}>
-              Note: Sepolia pool prices are testnet prices, not real-market prices (e.g. 0.05 WETH quoted ≈ 2,259 USDC).
+              Note: Sepolia pool prices are testnet prices, not real-market prices (e.g. 0.05 WETH quoted ≈ 3,731 USDC on 29 Nov 2026).
               Tx links point at Sepolia Etherscan; fork-test txs (see test/integration.test.ts) live only on the local
               Anvil fork, not on Sepolia.
             </p>
