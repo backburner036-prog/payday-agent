@@ -71,6 +71,21 @@ Full machine-readable report: [`docs/dry-run-20261127.json`](docs/dry-run-202611
 
 > Honest note: Sepolia pool prices are **testnet prices, not real-market prices** — 0.05 WETH quoting ≈ 3,731 USDC implies ~$75k/ETH. The pools are real and liquid; their prices are just testnet-junk. Nothing here is a real-market price claim.
 
+### Real swaps on Sepolia (30 Nov 2026 — testnet, wallet `0x9D5810E54427f76b156EaF025f5EDD53EFED63f4`)
+
+Faucet claim (Google Cloud Web3, 0.05 Sepolia ETH) → wrap 0.04 ETH → WETH → agent split 50/30/20 of 0.02 WETH, both swaps executed through `SwapRouter02.exactInputSingle`. Full report: [`docs/sepola-swap-20261130.json`](docs/sepola-swap-20261130.json).
+
+| Step | Tx hash | Block | Result |
+|---|---|---|---|
+| Faucet claim | `0xb3a7d85eccd70a11c7085f2d39e076066301081db94b162a0689ff3db0201577` | 12177511 | +0.05 ETH, status 1 |
+| Wrap 0.04 ETH → WETH | `0xcce4f43bb55e94e7ffe2a3b245389c71fd703fed9affa230bddcd01f3d903b79` | 12239967 | status 1 |
+| needs: 0.01 WETH → USDC | `0xec2a87cc9d1b18471d6902e94dba2fe9f3403884ab237553dbb4971e53efdcbc` | 12239979 | 607.073002 USDC, fee 1%, status 1 |
+| savings: 0.006 WETH → DAI | `0x44fc77bea7351d5228716221796ca72fc747e3b67e8cc4f892c8080a9f6f9cb7` | 12239970 | 4594.593766768896066908 DAI, fee 0.3%, status 1 |
+| fun: 0.004 WETH | — | — | held, no swap |
+| Final balances | — | — | ETH 0.01, WETH 0.024, USDC 607.073002, DAI 4594.593766768896066908 |
+
+Honest note: the USDC slice first failed to quote ("no Uniswap V3 pool quoted for this pair") — transient, the same quote succeeded minutes later and the slice was executed with the repo's own quote/policy/executor path. Sepolia pool prices are testnet-junk (0.01 WETH → 607 USDC vs 0.006 WETH → 4594 DAI imply different ETH prices per pool); the swaps are real, the prices are not market prices.
+
 ### Real swaps on an Anvil Sepolia fork (`npm run test:integration`, re-verified 29 Nov 2026; first run 27 Nov 2026)
 
 Wrap 1 ETH → WETH, run the agent with `--execute` on the fork:
@@ -81,7 +96,7 @@ Wrap 1 ETH → WETH, run the agent with `--execute` on the fork:
 | savings | tx `0xde57ecc9f886526f5c313a3598c4737c9d514673f05f61519d4207e5465e35ec`, fork block 12237041 |
 | Final balances | USDC **3788.970863**, DAI **4663.771906285388535122**, WETH **0.92** (= 1 − 0.05 − 0.03; 0.02 fun held) |
 
-These tx hashes live **only on the local Anvil fork**, not on Sepolia — they prove the swap code path against real Sepolia pool state, not a Sepolia submission. A real Sepolia swap is a stretch goal pending testnet funds (see `docs/SUBMISSION.md`).
+These tx hashes live **only on the local Anvil fork**, not on Sepolia — they prove the swap code path against real Sepolia pool state, not a Sepolia submission. Real Sepolia swaps are now also done (30 Nov 2026, see the section above).
 
 ## Design decisions
 

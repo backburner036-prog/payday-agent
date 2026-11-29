@@ -12,6 +12,7 @@ any payment.
 | `npm run typecheck` | ✅ clean |
 | Live Sepolia quote (QuoterV2, 0.1 WETH) | ✅ 2 quotes + 1 hold, `docs/dry-run-20261127.json` |
 | Anvil fork integration (real V3 swaps) | ✅ 2 txs, receipts, balances verified (re-verified 29 Nov 2026: USDC 3788.97, DAI 4663.77, WETH 0.92) |
+| **Real Sepolia swaps (30 Nov 2026)** | ✅ faucet 0.05 ETH → wrap 0.04 WETH → 2 swaps, all receipts status 1: USDC tx `0xec2a87cc…` (607.07 USDC), DAI tx `0x44fc77be…` (4594.59 DAI); final ETH 0.01 / WETH 0.024 / USDC 607.07 / DAI 4594.59 — `docs/sepola-swap-20261130.json` |
 | Dashboard (`web/`) build + serve | ✅ `dist/` built, `report.json` served |
 | README / FEEDBACK.md / AI_USAGE.md / LICENSE | ✅ |
 | Demo script | ✅ `docs/demo-script.md` (capture + human voice = human step) |
@@ -37,10 +38,11 @@ any payment.
    Do NOT deposit before the acceptance email arrives.
 3. **Demo video**: screen capture + human narration per `docs/demo-script.md`.
 4. **Uniswap Developer Feedback Form** at submit time, linking `FEEDBACK.md`.
-5. **Stretch only**: real Sepolia swap (needs Sepolia ETH for gas + WETH;
-   faucet retry scheduled 30 Nov 2026 06:45 WIB). If it never lands, submit
-   with the quote + dry-run + fork proof — that is the honest package, and
-   it is already complete.
+5. **Stretch — DONE 30 Nov 2026**: real Sepolia swap landed (faucet 0.05 ETH
+   → wrap 0.04 WETH → USDC + DAI swaps, receipts verified;
+   `docs/sepola-swap-20261130.json`). USDC slice first failed to quote
+   (transient), retried minutes later with the repo's own code path and
+   succeeded. Submit with this proof.
 
 ## Key facts for the submit form
 
