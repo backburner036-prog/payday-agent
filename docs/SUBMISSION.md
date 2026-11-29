@@ -20,12 +20,18 @@ any payment.
 
 ## Still to do (human / parent steps — NOT builder)
 
-1. **Verify the Uniswap brief for Agentic Markets** on the official event
-   page — the plan was built for both known variants (API +
-   Stack); if the official brief is only one, adjust wording, not code.
+1. **Uniswap brief — checked 29 Nov 2026, details NOT yet published.**
+   Official prize page (`ethglobal.com/events/agenticmarkets/prizes/uniswap-foundation`,
+   verified via IDR's phone): Uniswap Foundation **$5,000 confirmed**,
+   but the prize card reads "Prize details coming soon" — no breakdown,
+   no qualification text yet. The "Best Uniswap API integration"
+   1st $2,500 / 2nd $1,500 / 3rd $1,000 + FEEDBACK.md requirement seen in
+   search results is NOT confirmed on the official page. The plan stays
+   dual-variant (API client + on-chain V3 stack); FEEDBACK.md stays in the
+   repo either way. **Re-check the prize page before submit (6 Dec).**
    (Correct event URL: `ethglobal.com/events/agenticmarkets` — no hyphen;
-   `/agentic-markets` 404s. Prizes page still unverified from the VM:
-   Cloudflare blocks all VM browsers; check it on IDR's phone.)
+   `/agentic-markets` 404s. VM browsers are Cloudflare-blocked; official
+   pages were verified via IDR's phone.)
 2. **After acceptance** (only then): connect Discord + temporary deposit of
    **0.005 ETH** to attend — refundable after successful participation.
    Do NOT deposit before the acceptance email arrives.
