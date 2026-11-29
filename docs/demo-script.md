@@ -42,8 +42,12 @@ Show the JSON report: `"dryRun": true`, policy `"ok": true`, calldata present.
 Run: `npm run test:integration`
 > "And it does execute. On a local fork of Sepolia, the agent wraps ETH,
 > splits, and sends two real Uniswap V3 swaps through the Swap Router.
-> Receipts on the fork — USDC twenty-two seventy-nine, DAI forty-six
+> Receipts on the fork — USDC thirty-seven eighty-eight, DAI forty-six
 > sixty-three, and the fun bucket still sitting in WETH."
+
+> Numbers above are the 29 Nov 2026 re-run (USDC 3,788.97, DAI 4,663.77,
+> WETH 0.92). Re-run `npm run test:integration` right before recording and
+> read the numbers off the screen — testnet pool prices drift daily.
 
 Show the test output: tx hashes + final balances. Say explicitly the fork
 hashes are not Sepolia transactions.

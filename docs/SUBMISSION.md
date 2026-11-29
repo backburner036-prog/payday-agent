@@ -11,7 +11,7 @@ any payment.
 | `npm test` (11 unit tests) | ✅ green |
 | `npm run typecheck` | ✅ clean |
 | Live Sepolia quote (QuoterV2, 0.1 WETH) | ✅ 2 quotes + 1 hold, `docs/dry-run-20261127.json` |
-| Anvil fork integration (real V3 swaps) | ✅ 2 txs, receipts, balances verified |
+| Anvil fork integration (real V3 swaps) | ✅ 2 txs, receipts, balances verified (re-verified 29 Nov 2026: USDC 3788.97, DAI 4663.77, WETH 0.92) |
 | Dashboard (`web/`) build + serve | ✅ `dist/` built, `report.json` served |
 | README / FEEDBACK.md / AI_USAGE.md / LICENSE | ✅ |
 | Demo script | ✅ `docs/demo-script.md` (capture + human voice = human step) |
