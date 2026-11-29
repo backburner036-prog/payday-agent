@@ -36,7 +36,7 @@ any payment.
 - **Track:** Uniswap (only)
 - **One-liner:** Autonomous agent that splits payday 50/30/20 and swaps each
   slice to its target asset via Uniswap V3 on Sepolia, with guardrails.
-- **Repo:** (public GitHub URL — added at push time)
+- **Repo:** https://github.com/backburner036-prog/payday-agent (public, pushed 29 Nov 2026, 5 commits, branch master)
 - **Video:** (link — added after capture)
 - **Uniswap integration:** QuoterV2 on-chain quotes + SwapRouter02 execution
   on Sepolia; optional Uniswap API client (key-gated); see README table.
