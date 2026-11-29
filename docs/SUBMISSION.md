@@ -44,6 +44,12 @@ any payment.
 
 ## Key facts for the submit form
 
+(Official, verified from the event Info tab via IDR's phone, 29 Nov 2026:
+submit deadline **Sunday 6 Dec 2026 12:00 EST = 7 Dec 00:00 WIB**; demo
+video **2–4 minutes, required**; submit via the Hacker Dashboard with
+title, description, repo link; Partner Prizes are picked on the last step
+of the submit form, **up to 3** — Uniswap is picked there.)
+
 - **Title:** Payday Agent
 - **Track:** Uniswap (only)
 - **One-liner:** Autonomous agent that splits payday 50/30/20 and swaps each
