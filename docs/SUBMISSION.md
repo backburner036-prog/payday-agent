@@ -18,6 +18,8 @@ any payment.
 | Demo script | ✅ `docs/demo-script.md` (capture + human voice = human step) |
 | Repo commit history | ✅ 9 commits, 29 Nov 2026 |
 | Apply (Hacker, solo) | ✅ submitted 29 Nov 2026 21:12 WIB via IDR's phone (account backburner036@gmail.com, name Joko Selamat Sentosa) — "Application received!", awaiting acceptance email |
+| Acceptance | ✅ **ACCEPTED 1 Dec 2026 12:45 WIB** — email from Kartik Talwar (kartik@ethglobal.com). RSVP within 3 days (~4 Dec 12:45 WIB) via the event dashboard. |
+| RSVP + deposit | ⏳ RSVP on the dashboard, then stake **0.005 ETH** deposit to confirm attendance (refundable after successful participation). Needs IDR's decision + funding (mainnet wallets are 0). Discord link appears on the dashboard after staking. |
 
 ## Still to do (human / parent steps — NOT builder)
 
