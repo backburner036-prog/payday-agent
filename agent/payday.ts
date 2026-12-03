@@ -13,11 +13,11 @@
  */
 
 import { JsonRpcProvider, Wallet, formatUnits, parseUnits } from "ethers";
-import { ADDRESSES, SEPOLIA_RPC_URL, TOKEN_SYMBOLS } from "./addresses.js";
+import { ADDRESSES, SEPOLIA_CHAIN_ID, SEPOLIA_RPC_URL, TOKEN_SYMBOLS } from "./addresses.js";
 import { defaultPlan, splitAmount, type SplitPlan } from "./plan.js";
 import { checkSlice, DEFAULT_POLICY, type Policy } from "./policy.js";
 import { getProvider, quoteBestFee, type Quote } from "./quote.js";
-import { buildSwapCalldata, executeSwap, type DryRunSwap, type SwapResult } from "./executor.js";
+import { buildSwapCalldata, executeSwap, verifyChainId, type DryRunSwap, type SwapResult } from "./executor.js";
 
 export interface SliceReport {
   bucket: string;
@@ -86,6 +86,9 @@ export async function runPayday(amountEth: string, opts: PaydayOptions = {}): Pr
   let signer: Wallet | null = null;
   if (!dryRun) {
     if (!opts.privateKey) throw new Error("execution requested but no private key provided (set PRIVATE_KEY)");
+    // F2 fix, fail-fast: verify the chain BEFORE any quote/swap. Live-only —
+    // dry-run never touches this, so a dry-run without RPC still works.
+    await verifyChainId(provider);
     signer = new Wallet(opts.privateKey, provider);
   }
 
@@ -151,7 +154,7 @@ export async function runPayday(amountEth: string, opts: PaydayOptions = {}): Pr
   }
 
   return {
-    chainId: 11155111,
+    chainId: SEPOLIA_CHAIN_ID,
     rpcUrl,
     inputToken: plan.inputToken,
     amountInTotal: total.toString(),

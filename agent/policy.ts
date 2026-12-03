@@ -50,14 +50,24 @@ export function checkSlice(
   if (!allow.has(norm(targetToken))) {
     return { ok: false, reason: `target token ${targetToken} not on allowlist` };
   }
-  if (quotedOut !== null && expectedOut !== null && expectedOut > 0n) {
+  // F1 fix: zero-output guard MUST run before the slippage block. The
+  // production caller passes expectedOut == quotedOut, so when the quote
+  // is 0 the old `expectedOut > 0n` gate skipped this whole block and a
+  // zero quote returned { ok: true } — a live swap would then run with
+  // amountOutMinimum = 0 (no price protection at all).
+  if (quotedOut !== null && quotedOut <= 0n) {
+    return { ok: false, reason: "quote returned zero output" };
+  }
+  if (expectedOut !== null && expectedOut <= 0n) {
+    return { ok: false, reason: "expected output is zero" };
+  }
+  if (quotedOut !== null && expectedOut !== null) {
     // Implied slippage vs the quote the agent just took: if the live quote
     // moved against us by more than maxSlippageBps, refuse.
     const dropBps = Number(((expectedOut - quotedOut) * 10_000n) / expectedOut);
     if (dropBps > policy.maxSlippageBps) {
       return { ok: false, reason: `quote moved ${dropBps} bps against us, over max ${policy.maxSlippageBps} bps` };
     }
-    if (quotedOut <= 0n) return { ok: false, reason: "quote returned zero output" };
   }
   return { ok: true };
 }

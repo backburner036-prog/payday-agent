@@ -2,7 +2,8 @@
 import { describe, expect, it } from "vitest";
 import { defaultPlan, splitAmount, validatePlan, BadPlanError, BPS_DENOMINATOR } from "../agent/plan.js";
 import { amountOutMinimum, checkSlice, DEFAULT_POLICY } from "../agent/policy.js";
-import { ADDRESSES } from "../agent/addresses.js";
+import { verifyChainId } from "../agent/executor.js";
+import { ADDRESSES, SEPOLIA_CHAIN_ID } from "../agent/addresses.js";
 
 const WETH = ADDRESSES.WETH;
 const USDC = ADDRESSES.USDC;
@@ -93,5 +94,48 @@ describe("policy guardrails", () => {
     expect(amountOutMinimum(1_000_000n, 50)).toBe(995_000n); // 0.5%
     expect(amountOutMinimum(1_000_000n, 0)).toBe(1_000_000n);
     expect(() => amountOutMinimum(100n, 10_001)).toThrow();
+  });
+
+  // F1 (defect-discovery): a zero quote used to return { ok: true } when
+  // expectedOut == quotedOut == 0 (the production call shape), because the
+  // zero guard sat inside the `expectedOut > 0n` block.
+  it("F1: blocks a zero quote when expected == quoted == 0 (production call shape)", () => {
+    const v = checkSlice(policy, WETH, USDC, 1000n, 0n, 0n);
+    expect(v.ok).toBe(false);
+    expect((v as { reason: string }).reason).toMatch(/zero/);
+  });
+
+  it("F1: blocks a zero quote against a positive expected output", () => {
+    const v = checkSlice(policy, WETH, USDC, 1000n, 0n, 1_000_000n);
+    expect(v.ok).toBe(false);
+    expect((v as { reason: string }).reason).toMatch(/zero/);
+  });
+
+  it("F1: blocks a zero expected output", () => {
+    const v = checkSlice(policy, WETH, USDC, 1000n, 1_000_000n, 0n);
+    expect(v.ok).toBe(false);
+    expect((v as { reason: string }).reason).toMatch(/zero/);
+  });
+
+  it("F1: still allows a normal positive quote", () => {
+    const v = checkSlice(policy, WETH, USDC, 1000n, 1_000_000n, 1_000_000n);
+    expect(v.ok).toBe(true);
+  });
+});
+
+describe("verifyChainId (F2)", () => {
+  const mockProvider = (chainId: bigint) =>
+    ({ getNetwork: async () => ({ chainId }) }) as unknown as Parameters<typeof verifyChainId>[0];
+
+  it("allows Sepolia (11155111)", async () => {
+    await expect(verifyChainId(mockProvider(BigInt(SEPOLIA_CHAIN_ID)))).resolves.toBe(SEPOLIA_CHAIN_ID);
+  });
+
+  it("blocks mainnet (chainId 1) fail-closed", async () => {
+    await expect(verifyChainId(mockProvider(1n))).rejects.toThrow(/chain mismatch/);
+  });
+
+  it("blocks any other chain", async () => {
+    await expect(verifyChainId(mockProvider(137n))).rejects.toThrow(/expected 11155111/);
   });
 });

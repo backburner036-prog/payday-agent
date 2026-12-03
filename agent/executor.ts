@@ -16,7 +16,7 @@
  */
 
 import { Contract, JsonRpcProvider, Wallet, type TransactionReceipt } from "ethers";
-import { ADDRESSES, ERC20_ABI, SWAP_ROUTER_02_ABI } from "./addresses.js";
+import { ADDRESSES, ERC20_ABI, SEPOLIA_CHAIN_ID, SWAP_ROUTER_02_ABI } from "./addresses.js";
 import { amountOutMinimum } from "./policy.js";
 import type { Quote } from "./quote.js";
 
@@ -75,6 +75,27 @@ export async function buildSwapCalldata(
   };
 }
 
+/**
+ * F2 fix: verify the provider is really on Sepolia before any live
+ * execution. SEPOLIA_CHAIN_ID was exported but never used, and rpcUrl can
+ * be overridden via env — one wrong RPC (e.g. mainnet) would have quoted
+ * and swapped on the wrong chain with real funds. Fail-closed: throw on
+ * mismatch. Live-only: dry-run callers never call this.
+ */
+export async function verifyChainId(
+  provider: Pick<JsonRpcProvider, "getNetwork">,
+  expectedChainId: number = SEPOLIA_CHAIN_ID,
+): Promise<number> {
+  const network = await provider.getNetwork();
+  const actual = Number(network.chainId);
+  if (actual !== expectedChainId) {
+    throw new Error(
+      `chain mismatch: provider chainId ${actual}, expected ${expectedChainId} (Sepolia) — refusing to execute`,
+    );
+  }
+  return actual;
+}
+
 /** Execute a quoted swap with a signer. Caller must have policy-checked first. */
 export async function executeSwap(
   provider: JsonRpcProvider,
@@ -82,6 +103,9 @@ export async function executeSwap(
   quote: Quote,
   maxSlippageBps: number,
 ): Promise<SwapResult> {
+  // Defense in depth: the caller (runPayday) already verifies once before
+  // the loop; re-check here so no live path can reach a swap unchecked.
+  await verifyChainId(provider);
   const recipient = await signer.getAddress();
   const token = new Contract(quote.tokenIn, ERC20_ABI, signer);
   const allowance: bigint = await token.allowance(recipient, ADDRESSES.SWAP_ROUTER_02);
