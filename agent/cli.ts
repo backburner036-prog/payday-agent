@@ -13,6 +13,7 @@
 import "node:process";
 import { writeFileSync } from "node:fs";
 import { ADDRESSES, SEPOLIA_RPC_URL } from "./addresses.js";
+import { parseAmountEth } from "./amount.js";
 import { getProvider, quoteBestFee } from "./quote.js";
 import { apiKeyPresent, apiQuote } from "./uniswap-api.js";
 import { runPayday } from "./payday.js";
@@ -30,10 +31,12 @@ function hasFlag(name: string): boolean {
 
 async function cmdQuote(): Promise<void> {
   const amount = arg("--amount", "0.1");
+  // F7: friendly error for a bad --amount instead of a parseUnits crash.
+  const amountWei = parseAmountEth(amount);
   const provider = getProvider(process.env.SEPOLIA_RPC_URL ?? SEPOLIA_RPC_URL);
   const plan = defaultPlan(ADDRESSES.WETH, ADDRESSES.USDC, ADDRESSES.DAI);
   const { parseUnits } = await import("ethers");
-  const slices = splitAmount(plan, parseUnits(amount, 18));
+  const slices = splitAmount(plan, amountWei);
   console.log(`Quoting ${amount} WETH split 50/30/20 on Sepolia (QuoterV2, no API key):`);
   for (const s of slices) {
     if (s.isHold) {
@@ -69,6 +72,9 @@ async function cmdQuote(): Promise<void> {
 
 async function cmdPayday(): Promise<void> {
   const amount = arg("--amount", "0.1");
+  // F7: validate before any work — a bad --amount used to crash with a
+  // stack trace inside runPayday. parseAmountEth throws one friendly line.
+  parseAmountEth(amount);
   const execute = hasFlag("--execute");
   const dryRunEnv = process.env.PAYDAY_DRY_RUN ?? "1";
   const dryRun = dryRunEnv !== "0";
@@ -92,10 +98,17 @@ async function cmdPayday(): Promise<void> {
   }
 }
 
-const cmd = process.argv[2];
-if (cmd === "quote") await cmdQuote();
-else if (cmd === "payday" || !cmd) await cmdPayday();
-else {
-  console.error(`Unknown command: ${cmd}\nUsage: payday [--amount 0.1] [--execute] | quote [--amount 0.1]`);
+try {
+  const cmd = process.argv[2];
+  if (cmd === "quote") await cmdQuote();
+  else if (cmd === "payday" || !cmd) await cmdPayday();
+  else {
+    console.error(`Unknown command: ${cmd}\nUsage: payday [--amount 0.1] [--execute] | quote [--amount 0.1]`);
+    process.exitCode = 2;
+  }
+} catch (e) {
+  // F7: never dump a stack trace for bad input or a refused run — one
+  // friendly line on stderr, exit code 2. Fail-closed: nothing was sent.
+  console.error(`Error: ${e instanceof Error ? e.message : String(e)}`);
   process.exitCode = 2;
 }

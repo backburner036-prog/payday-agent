@@ -2,7 +2,10 @@
 import { describe, expect, it } from "vitest";
 import { defaultPlan, splitAmount, validatePlan, BadPlanError, BPS_DENOMINATOR } from "../agent/plan.js";
 import { amountOutMinimum, checkSlice, DEFAULT_POLICY } from "../agent/policy.js";
-import { verifyChainId } from "../agent/executor.js";
+import { assertDeadlineValid, assertReceiptOk, buildSwapCalldata, verifyChainId } from "../agent/executor.js";
+import { formatQuoteFailures, quoteBestFeeDetailed, type Quote } from "../agent/quote.js";
+import { symbolOf } from "../agent/payday.js";
+import { parseAmountEth } from "../agent/amount.js";
 import { ADDRESSES, SEPOLIA_CHAIN_ID } from "../agent/addresses.js";
 
 const WETH = ADDRESSES.WETH;
@@ -137,5 +140,128 @@ describe("verifyChainId (F2)", () => {
 
   it("blocks any other chain", async () => {
     await expect(verifyChainId(mockProvider(137n))).rejects.toThrow(/expected 11155111/);
+  });
+});
+
+describe("F3 deadline guard (exactInputSingle has no deadline field)", () => {
+  it("assertDeadlineValid passes before the deadline and at the boundary second", () => {
+    expect(() => assertDeadlineValid(2000, 1999)).not.toThrow();
+    expect(() => assertDeadlineValid(2000, 2000)).not.toThrow();
+  });
+
+  it("assertDeadlineValid throws once past the deadline", () => {
+    expect(() => assertDeadlineValid(2000, 2001)).toThrow(/deadline expired/);
+  });
+
+  it("buildSwapCalldata returns the local deadline (quote time + 20 min)", async () => {
+    const before = Math.floor(Date.now() / 1000);
+    const quote: Quote = {
+      tokenIn: WETH, tokenOut: USDC, amountIn: 1000n, amountOut: 2_000_000n,
+      fee: 3000, gasEstimate: 100000n, source: "quoter-v2",
+    };
+    const swap = await buildSwapCalldata(quote, ADDRESSES.USDC, 50, false);
+    expect(swap.dryRun).toBe(true);
+    expect(swap.deadline).toBeGreaterThanOrEqual(before + 20 * 60 - 2);
+    expect(swap.deadline).toBeLessThanOrEqual(before + 20 * 60 + 2);
+  });
+});
+
+describe("F4 approve receipt check", () => {
+  // Wiring note: executeSwap routes BOTH the approve receipt and the swap
+  // receipt through assertReceiptOk (verified by reading the code — no
+  // live approve test exists, that stays uncovered).
+  it("assertReceiptOk throws on a null receipt or a failed status", () => {
+    expect(() => assertReceiptOk(null, "approve")).toThrow(/failed \(status undefined\)/);
+    expect(() => assertReceiptOk({ status: 0 } as never, "approve")).toThrow(/failed \(status 0\)/);
+  });
+
+  it("assertReceiptOk passes a successful receipt", () => {
+    expect(() => assertReceiptOk({ status: 1 } as never, "approve")).not.toThrow();
+  });
+});
+
+describe("F5 dry-run recipient placeholder", () => {
+  const quote: Quote = {
+    tokenIn: WETH, tokenOut: USDC, amountIn: 1000n, amountOut: 2_000_000n,
+    fee: 3000, gasEstimate: 100000n, source: "quoter-v2",
+  };
+  const ZERO = "0x0000000000000000000000000000000000000000";
+
+  it("flags the zero-address recipient as a placeholder", async () => {
+    const swap = await buildSwapCalldata(quote, ZERO, 50, true);
+    expect(swap.recipient).toBe(ZERO);
+    expect(swap.recipientIsPlaceholder).toBe(true);
+  });
+
+  it("does not flag a real recipient", async () => {
+    const swap = await buildSwapCalldata(quote, ADDRESSES.USDC, 50, false);
+    expect(swap.recipient).toBe(ADDRESSES.USDC);
+    expect(swap.recipientIsPlaceholder).toBe(false);
+  });
+});
+
+describe("F6 quote failures readable", () => {
+  const fakeProvider = {} as Parameters<typeof quoteBestFeeDetailed>[0];
+  const failingQuoteFn = async (_p: unknown, _i: string, _o: string, _a: bigint, fee: number): Promise<Quote> => {
+    throw new Error(`no pool for fee ${fee}`);
+  };
+
+  it("collects the per-tier failure reason when all tiers fail", async () => {
+    const r = await quoteBestFeeDetailed(fakeProvider, WETH, USDC, 1000n, failingQuoteFn as never);
+    expect(r.quote).toBeNull();
+    expect(r.failures).toHaveLength(3);
+    expect(r.failures.map((f) => f.fee)).toEqual([500, 3000, 10000]);
+    expect(r.failures[0].error).toMatch(/no pool for fee 500/);
+  });
+
+  it("returns the best quote and only the failed tiers as failures", async () => {
+    const mixed = async (_p: unknown, _i: string, _o: string, a: bigint, fee: number): Promise<Quote> => {
+      if (fee === 500) return { tokenIn: WETH, tokenOut: USDC, amountIn: a, amountOut: 100n, fee, gasEstimate: 1n, source: "quoter-v2" };
+      throw new Error(`no pool for fee ${fee}`);
+    };
+    const r = await quoteBestFeeDetailed(fakeProvider, WETH, USDC, 1000n, mixed as never);
+    expect(r.quote?.amountOut).toBe(100n);
+    expect(r.failures.map((f) => f.fee)).toEqual([3000, 10000]);
+  });
+
+  it("formatQuoteFailures renders one line per tier, empty when nothing failed", () => {
+    expect(formatQuoteFailures([])).toBe("");
+    const out = formatQuoteFailures([
+      { tokenIn: WETH, tokenOut: USDC, amountIn: 1n, fee: 500, error: "no pool" },
+      { tokenIn: WETH, tokenOut: USDC, amountIn: 1n, fee: 3000, error: "revert" },
+    ]);
+    expect(out).toContain("fee 500: no pool");
+    expect(out).toContain("fee 3000: revert");
+  });
+});
+
+describe("F7 CLI amount validation", () => {
+  it("parses plain positive decimals", () => {
+    expect(parseAmountEth("0.1")).toBe(100_000_000_000_000_000n);
+    expect(parseAmountEth("1.5")).toBe(1_500_000_000_000_000_000n);
+    expect(parseAmountEth("  0.25 ")).toBe(250_000_000_000_000_000n);
+  });
+
+  it("rejects non-numeric, negative and empty input with a friendly error", () => {
+    for (const bad of ["abc", "-1", "", "1e3", "0.1 WETH"]) {
+      expect(() => parseAmountEth(bad)).toThrow(/Invalid --amount/);
+    }
+  });
+});
+
+describe("F8 symbolOf (case-insensitive lookup)", () => {
+  it("resolves lowercase addresses to their symbols", () => {
+    expect(symbolOf(USDC.toLowerCase())).toBe("USDC");
+    expect(symbolOf(DAI.toLowerCase())).toBe("DAI");
+    expect(symbolOf(WETH.toLowerCase())).toBe("WETH");
+  });
+
+  it("still resolves checksummed addresses", () => {
+    expect(symbolOf(USDC)).toBe("USDC");
+  });
+
+  it("falls back to an address prefix for unknown or invalid input", () => {
+    expect(symbolOf("0x000000000000000000000000000000000000dead")).toBe("0x00000000");
+    expect(symbolOf("not-an-address")).toBe("not-an-add");
   });
 });

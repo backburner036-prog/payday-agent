@@ -8,7 +8,11 @@
  *      on-chain if the pool moves past it, so the agent can never be
  *      front-run into a terrible fill.
  *   3. ERC20 approve(router, amountIn) only if allowance is insufficient.
- *   4. exactInputSingle with deadline = now + 20 min.
+ *   4. Local deadline guard: the quote is only valid for 20 minutes
+ *      (deadline = quote time + 20 min). SwapRouter02 exactInputSingle
+ *      has NO deadline field in its struct, so the deadline is enforced
+ *      locally — refuse to send once past it. On-chain price
+ *      protection is amountOutMinimum (step 2), never the deadline.
  *
  * The executor NEVER runs unless the caller passes execute=true AND the
  * policy dryRun flag is false. Default everywhere is dry-run: build the
@@ -40,6 +44,21 @@ export interface DryRunSwap {
   fee: number;
   router: string;
   calldata: string;
+  /** Recipient encoded in the calldata. */
+  recipient: string;
+  /**
+   * F5 fix: true when the recipient is a placeholder (dry-run has no
+   * signer, so the zero address is encoded). Calldata with a placeholder
+   * recipient MUST NOT be sent as-is — replace the recipient first.
+   */
+  recipientIsPlaceholder: boolean;
+  /**
+   * F3 fix: local validity deadline (unix seconds, quote time + 20 min).
+   * Informational only — exactInputSingle carries no deadline on-chain,
+   * so this is NOT enforced by the router; the live path enforces it
+   * locally via assertDeadlineValid before sending.
+   */
+  deadline: number;
 }
 
 /** Build the exactInputSingle calldata without sending anything. */
@@ -47,6 +66,7 @@ export async function buildSwapCalldata(
   quote: Quote,
   recipient: string,
   maxSlippageBps: number,
+  isPlaceholderRecipient = false,
 ): Promise<DryRunSwap> {
   const router = new Contract(ADDRESSES.SWAP_ROUTER_02, SWAP_ROUTER_02_ABI);
   const minOut = amountOutMinimum(quote.amountOut, maxSlippageBps);
@@ -72,7 +92,37 @@ export async function buildSwapCalldata(
     fee: quote.fee,
     router: ADDRESSES.SWAP_ROUTER_02,
     calldata,
+    recipient,
+    recipientIsPlaceholder: isPlaceholderRecipient,
+    deadline,
   };
+}
+
+/**
+ * F3 fix: pure deadline guard. SwapRouter02 exactInputSingle has no
+ * deadline field, so the 20-minute validity window is enforced locally:
+ * refuse to send once the quote is stale. Throws when now is past the
+ * deadline; the boundary second (now === deadline) still passes.
+ */
+export function assertDeadlineValid(
+  deadline: number,
+  nowSeconds: number = Math.floor(Date.now() / 1000),
+): void {
+  if (nowSeconds > deadline) {
+    throw new Error(
+      `swap deadline expired: quote valid until ${deadline}, now ${nowSeconds} — re-quote instead of sending a stale swap`,
+    );
+  }
+}
+
+/**
+ * F4 fix: receipt check shared by the approve tx and the swap tx.
+ * A failed tx must never read as success.
+ */
+export function assertReceiptOk(receipt: TransactionReceipt | null, label: string): asserts receipt {
+  if (!receipt || receipt.status !== 1) {
+    throw new Error(`${label} failed (status ${receipt?.status})`);
+  }
 }
 
 /**
@@ -102,20 +152,33 @@ export async function executeSwap(
   signer: Wallet,
   quote: Quote,
   maxSlippageBps: number,
+  /**
+   * F3: quote-time deadline (unix seconds, quote time + 20 min). When
+   * omitted, defaults to send time + 20 min (old behaviour — the guard
+   * then trivially passes). Callers SHOULD pass the quote-time deadline
+   * so a swap delayed past its validity window is refused, not sent.
+   */
+  deadline?: number,
 ): Promise<SwapResult> {
   // Defense in depth: the caller (runPayday) already verifies once before
   // the loop; re-check here so no live path can reach a swap unchecked.
   await verifyChainId(provider);
+  // F3: refuse to send a stale swap (e.g. RPC/approve was slow and the
+  // quote is older than its 20-minute validity window).
+  assertDeadlineValid(deadline ?? Math.floor(Date.now() / 1000) + 20 * 60);
   const recipient = await signer.getAddress();
   const token = new Contract(quote.tokenIn, ERC20_ABI, signer);
   const allowance: bigint = await token.allowance(recipient, ADDRESSES.SWAP_ROUTER_02);
   if (allowance < quote.amountIn) {
     const approveTx = await token.approve(ADDRESSES.SWAP_ROUTER_02, quote.amountIn);
-    await approveTx.wait();
+    // F4: check the approve receipt like the swap receipt below — a
+    // failed approve used to read as success (fail-closed only because
+    // the swap then reverted on allowance).
+    const approveReceipt: TransactionReceipt | null = await approveTx.wait();
+    assertReceiptOk(approveReceipt, `approve ${quote.tokenIn} for router`);
   }
   const router = new Contract(ADDRESSES.SWAP_ROUTER_02, SWAP_ROUTER_02_ABI, signer);
   const minOut = amountOutMinimum(quote.amountOut, maxSlippageBps);
-  const deadline = Math.floor(Date.now() / 1000) + 20 * 60;
   const tx = await router.exactInputSingle({
     tokenIn: quote.tokenIn,
     tokenOut: quote.tokenOut,
@@ -126,9 +189,7 @@ export async function executeSwap(
     sqrtPriceLimitX96: 0n,
   });
   const receipt: TransactionReceipt | null = await tx.wait();
-  if (!receipt || receipt.status !== 1) {
-    throw new Error(`swap tx ${tx.hash} failed (status ${receipt?.status})`);
-  }
+  assertReceiptOk(receipt, `swap tx ${tx.hash}`);
   return {
     tokenIn: quote.tokenIn,
     tokenOut: quote.tokenOut,

@@ -12,11 +12,11 @@
  *   - (planned) schedule / deposit event — see docs/SUBMISSION.md
  */
 
-import { JsonRpcProvider, Wallet, formatUnits, parseUnits } from "ethers";
+import { getAddress, JsonRpcProvider, Wallet, formatUnits, parseUnits } from "ethers";
 import { ADDRESSES, SEPOLIA_CHAIN_ID, SEPOLIA_RPC_URL, TOKEN_SYMBOLS } from "./addresses.js";
 import { defaultPlan, splitAmount, type SplitPlan } from "./plan.js";
 import { checkSlice, DEFAULT_POLICY, type Policy } from "./policy.js";
-import { getProvider, quoteBestFee, type Quote } from "./quote.js";
+import { formatQuoteFailures, getProvider, quoteBestFeeDetailed, type Quote, type QuoteError } from "./quote.js";
 import { buildSwapCalldata, executeSwap, verifyChainId, type DryRunSwap, type SwapResult } from "./executor.js";
 
 export interface SliceReport {
@@ -27,6 +27,8 @@ export interface SliceReport {
   isHold: boolean;
   quote: (Quote & { amountOutHuman: string }) | null;
   quoteError?: string;
+  /** F6: per-tier quote failure reasons (empty when the quote succeeded). */
+  quoteFailures?: QuoteError[];
   policy: { ok: boolean; reason?: string };
   execution: DryRunSwap | SwapResult | { skipped: true; reason: string };
 }
@@ -65,7 +67,14 @@ export function formatAmount(raw: bigint, token: string): string {
 }
 
 export function symbolOf(token: string): string {
-  return TOKEN_SYMBOLS[token] ?? TOKEN_SYMBOLS[token.toLowerCase()] ?? token.slice(0, 10);
+  // F8 fix: normalise to checksum form before lookup. TOKEN_SYMBOLS keys
+  // are checksummed, so a lowercase input used to miss twice and fall
+  // back to a raw address prefix ("0x1c7D4b19...") instead of "USDC".
+  try {
+    return TOKEN_SYMBOLS[getAddress(token)] ?? token.slice(0, 10);
+  } catch {
+    return TOKEN_SYMBOLS[token.toLowerCase()] ?? token.slice(0, 10);
+  }
 }
 
 export async function runPayday(amountEth: string, opts: PaydayOptions = {}): Promise<PaydayReport> {
@@ -113,9 +122,23 @@ export async function runPayday(amountEth: string, opts: PaydayOptions = {}): Pr
     }
     let quote: Quote | null = null;
     let quoteError: string | undefined;
+    let quoteFailures: QuoteError[] = [];
+    // F3: the deadline clock starts when the quote is taken, not when the
+    // swap is sent — a slow RPC/approve must not stretch a stale quote.
+    let quoteDeadline: number | undefined;
     try {
-      quote = await quoteBestFee(provider, plan.inputToken, slice.bucket.targetToken, slice.amountIn);
-      if (!quote) quoteError = "no Uniswap V3 pool quoted for this pair (all fee tiers failed)";
+      // F6: keep the per-tier failure reasons instead of throwing them away.
+      const detailed = await quoteBestFeeDetailed(provider, plan.inputToken, slice.bucket.targetToken, slice.amountIn);
+      quote = detailed.quote;
+      quoteFailures = detailed.failures;
+      if (!quote) {
+        quoteError =
+          `no Uniswap V3 pool quoted for this pair (all fee tiers failed` +
+          (detailed.failures.length ? `: ${formatQuoteFailures(detailed.failures)}` : "") +
+          `)`;
+      } else {
+        quoteDeadline = Math.floor(Date.now() / 1000) + 20 * 60;
+      }
     } catch (e) {
       quoteError = e instanceof Error ? e.message : String(e);
     }
@@ -136,9 +159,18 @@ export async function runPayday(amountEth: string, opts: PaydayOptions = {}): Pr
     if (!quote || !policyVerdict.ok) {
       execution = { skipped: true, reason: policyField.reason ?? "blocked" };
     } else if (dryRun) {
-      execution = await buildSwapCalldata(quote, signer?.address ?? "0x0000000000000000000000000000000000000000", policy.maxSlippageBps);
+      // F5: dry-run has no signer, so the calldata encodes the zero
+      // address as recipient. Flag it as a placeholder in the report —
+      // the calldata MUST NOT be sent as-is (funds would burn).
+      const isPlaceholderRecipient = signer === null;
+      execution = await buildSwapCalldata(
+        quote,
+        signer?.address ?? "0x0000000000000000000000000000000000000000",
+        policy.maxSlippageBps,
+        isPlaceholderRecipient,
+      );
     } else {
-      const result = await executeSwap(provider, signer!, quote, policy.maxSlippageBps);
+      const result = await executeSwap(provider, signer!, quote, policy.maxSlippageBps, quoteDeadline);
       executed += 1;
       execution = result;
     }
@@ -148,6 +180,7 @@ export async function runPayday(amountEth: string, opts: PaydayOptions = {}): Pr
         ? { ...quote, amountOutHuman: formatAmount(quote.amountOut, slice.bucket.targetToken) }
         : null,
       quoteError,
+      quoteFailures: quoteFailures.length ? quoteFailures : undefined,
       policy: policyField,
       execution,
     });

@@ -31,7 +31,22 @@ export interface QuoteError {
   tokenIn: string;
   tokenOut: string;
   amountIn: bigint;
+  fee: number;
   error: string;
+}
+
+export interface QuoteAttemptResult {
+  quote: Quote | null;
+  /** F6 fix: why each failed fee tier failed — no longer thrown away. */
+  failures: QuoteError[];
+}
+
+/**
+ * F6 fix: one-line-per-tier failure summary, e.g.
+ * "fee 500: <reason>; fee 3000: <reason>". Empty string when nothing failed.
+ */
+export function formatQuoteFailures(failures: QuoteError[]): string {
+  return failures.map((f) => `fee ${f.fee}: ${f.error}`).join("; ");
 }
 
 export function getProvider(rpcUrl: string = SEPOLIA_RPC_URL): JsonRpcProvider {
@@ -60,24 +75,45 @@ export async function quoteSingleTier(
 }
 
 /**
- * Quote across all fee tiers, return the best (largest amountOut).
- * Returns null when NO tier quotes (e.g. no pool / no liquidity) — the
- * caller treats that as "cannot price this slice", never as zero.
+ * Quote across all fee tiers, return the best (largest amountOut) plus the
+ * per-tier failure reasons (F6). Returns quote=null when NO tier quotes
+ * (e.g. no pool / no liquidity) — the caller treats that as "cannot price
+ * this slice", never as zero. `quoteFn` is injectable so unit tests can
+ * drive the tier loop without a live RPC.
  */
+export async function quoteBestFeeDetailed(
+  provider: JsonRpcProvider,
+  tokenIn: string,
+  tokenOut: string,
+  amountIn: bigint,
+  quoteFn: typeof quoteSingleTier = quoteSingleTier,
+): Promise<QuoteAttemptResult> {
+  const attempts = await Promise.allSettled(
+    FEE_TIERS.map((fee) => quoteFn(provider, tokenIn, tokenOut, amountIn, fee)),
+  );
+  let best: Quote | null = null;
+  const failures: QuoteError[] = [];
+  attempts.forEach((a, i) => {
+    if (a.status === "fulfilled") {
+      if (best === null || a.value.amountOut > best.amountOut) best = a.value;
+    } else {
+      failures.push({
+        tokenIn,
+        tokenOut,
+        amountIn,
+        fee: FEE_TIERS[i],
+        error: a.reason instanceof Error ? a.reason.message : String(a.reason),
+      });
+    }
+  });
+  return { quote: best, failures };
+}
+
 export async function quoteBestFee(
   provider: JsonRpcProvider,
   tokenIn: string,
   tokenOut: string,
   amountIn: bigint,
 ): Promise<Quote | null> {
-  const attempts = await Promise.allSettled(
-    FEE_TIERS.map((fee) => quoteSingleTier(provider, tokenIn, tokenOut, amountIn, fee)),
-  );
-  let best: Quote | null = null;
-  for (const a of attempts) {
-    if (a.status === "fulfilled" && (best === null || a.value.amountOut > best.amountOut)) {
-      best = a.value;
-    }
-  }
-  return best;
+  return (await quoteBestFeeDetailed(provider, tokenIn, tokenOut, amountIn)).quote;
 }
