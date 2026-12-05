@@ -170,6 +170,12 @@ export async function runPayday(amountEth: string, opts: PaydayOptions = {}): Pr
         isPlaceholderRecipient,
       );
     } else {
+      // R2: executeSwap requires the quote-time deadline — no silent
+      // default. quoteDeadline is set whenever a quote exists, so reaching
+      // here without one is an internal error; refuse rather than guess.
+      if (quoteDeadline === undefined) {
+        throw new Error("internal error: quote succeeded but no deadline was recorded — refusing to execute");
+      }
       const result = await executeSwap(provider, signer!, quote, policy.maxSlippageBps, quoteDeadline);
       executed += 1;
       execution = result;

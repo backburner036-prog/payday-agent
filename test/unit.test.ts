@@ -1,8 +1,9 @@
 // Unit tests — pure logic, no network. Run: npm test
 import { describe, expect, it } from "vitest";
+import { spawn } from "node:child_process";
 import { defaultPlan, splitAmount, validatePlan, BadPlanError, BPS_DENOMINATOR } from "../agent/plan.js";
 import { amountOutMinimum, checkSlice, DEFAULT_POLICY } from "../agent/policy.js";
-import { assertDeadlineValid, assertReceiptOk, buildSwapCalldata, verifyChainId } from "../agent/executor.js";
+import { assertDeadlineValid, assertReceiptOk, buildSwapCalldata, executeSwap, verifyChainId } from "../agent/executor.js";
 import { formatQuoteFailures, quoteBestFeeDetailed, type Quote } from "../agent/quote.js";
 import { symbolOf } from "../agent/payday.js";
 import { parseAmountEth } from "../agent/amount.js";
@@ -263,5 +264,80 @@ describe("F8 symbolOf (case-insensitive lookup)", () => {
   it("falls back to an address prefix for unknown or invalid input", () => {
     expect(symbolOf("0x000000000000000000000000000000000000dead")).toBe("0x00000000");
     expect(symbolOf("not-an-address")).toBe("not-an-add");
+  });
+});
+
+describe("R1 quote CLI shows per-tier failure reasons", () => {
+  // End-to-end wiring check: runs the real `quote` command against a
+  // refused loopback RPC (no real network — connection is refused
+  // locally, so every tier fails fast). Before the R1 fix this printed
+  // only "NO QUOTE"; now the per-tier reasons must be visible.
+  // Note: ethers keeps retrying network detection against a dead RPC,
+  // so the child never exits on its own — we kill it once the final
+  // output line ("Uniswap API:") has been printed.
+  it("prints NO QUOTE with fee-tier reasons when all tiers fail", async () => {
+    const repoRoot = new URL("..", import.meta.url).pathname;
+    const stdout = await new Promise<string>((resolve, reject) => {
+      const child = spawn("node_modules/.bin/tsx", ["agent/cli.ts", "quote", "--amount", "0.1"], {
+        cwd: repoRoot,
+        env: { ...process.env, SEPOLIA_RPC_URL: "http://127.0.0.1:9" },
+      });
+      let out = "";
+      const timer = setTimeout(() => {
+        child.kill();
+        reject(new Error(`timed out waiting for quote output; got so far:\n${out}`));
+      }, 30000);
+      child.stdout.on("data", (d: Buffer) => {
+        out += d.toString();
+        if (out.includes("Uniswap API:")) {
+          clearTimeout(timer);
+          child.kill();
+          resolve(out);
+        }
+      });
+      child.stderr.on("data", (d: Buffer) => {
+        out += d.toString();
+      });
+      child.on("error", (err) => {
+        clearTimeout(timer);
+        reject(err);
+      });
+      child.on("close", (code) => {
+        clearTimeout(timer);
+        reject(new Error(`quote CLI exited (code ${code}) before printing the API line; got:\n${out}`));
+      });
+    });
+    expect(stdout).toMatch(/NO QUOTE/);
+    expect(stdout).toMatch(/fee 500:/);
+    expect(stdout).toMatch(/fee 3000:/);
+    expect(stdout).toMatch(/fee 10000:/);
+  }, 30000);
+});
+
+describe("R2 executeSwap deadline is required", () => {
+  const mockSepoliaProvider = {
+    getNetwork: async () => ({ chainId: 11155111n }),
+  } as unknown as Parameters<typeof executeSwap>[0];
+  const quote: Quote = {
+    tokenIn: WETH, tokenOut: USDC, amountIn: 1000n, amountOut: 2_000_000n,
+    fee: 3000, gasEstimate: 100000n, source: "quoter-v2",
+  };
+
+  it("assertDeadlineValid throws on a missing or invalid deadline", () => {
+    expect(() => assertDeadlineValid(undefined as never)).toThrow(/deadline missing/);
+    expect(() => assertDeadlineValid(NaN)).toThrow(/deadline missing/);
+  });
+
+  it("executeSwap without a deadline throws before any chain interaction", async () => {
+    await expect(
+      executeSwap(mockSepoliaProvider, {} as never, quote, 50, undefined as never),
+    ).rejects.toThrow(/deadline missing/);
+  });
+
+  it("executeSwap with a stale deadline throws before any chain interaction", async () => {
+    const stale = Math.floor(Date.now() / 1000) - 60;
+    await expect(
+      executeSwap(mockSepoliaProvider, {} as never, quote, 50, stale),
+    ).rejects.toThrow(/deadline expired/);
   });
 });

@@ -103,11 +103,17 @@ export async function buildSwapCalldata(
  * deadline field, so the 20-minute validity window is enforced locally:
  * refuse to send once the quote is stale. Throws when now is past the
  * deadline; the boundary second (now === deadline) still passes.
+ *
+ * R2: a missing/invalid deadline also throws — a caller that forgets
+ * the deadline must never silently get a fresh one. Fail closed.
  */
 export function assertDeadlineValid(
   deadline: number,
   nowSeconds: number = Math.floor(Date.now() / 1000),
 ): void {
+  if (!Number.isFinite(deadline)) {
+    throw new Error("swap deadline missing or invalid — refusing to send without a quote-time deadline");
+  }
   if (nowSeconds > deadline) {
     throw new Error(
       `swap deadline expired: quote valid until ${deadline}, now ${nowSeconds} — re-quote instead of sending a stale swap`,
@@ -153,19 +159,20 @@ export async function executeSwap(
   quote: Quote,
   maxSlippageBps: number,
   /**
-   * F3: quote-time deadline (unix seconds, quote time + 20 min). When
-   * omitted, defaults to send time + 20 min (old behaviour — the guard
-   * then trivially passes). Callers SHOULD pass the quote-time deadline
-   * so a swap delayed past its validity window is refused, not sent.
+   * R2: quote-time deadline (unix seconds, quote time + 20 min) — REQUIRED.
+   * There used to be a silent default (send time + 20 min) which made the
+   * guard pass trivially whenever a caller forgot to pass the deadline.
+   * Callers MUST pass the deadline recorded when the quote was taken, so
+   * a swap delayed past its validity window is refused, not sent.
    */
-  deadline?: number,
+  deadline: number,
 ): Promise<SwapResult> {
   // Defense in depth: the caller (runPayday) already verifies once before
   // the loop; re-check here so no live path can reach a swap unchecked.
   await verifyChainId(provider);
   // F3: refuse to send a stale swap (e.g. RPC/approve was slow and the
   // quote is older than its 20-minute validity window).
-  assertDeadlineValid(deadline ?? Math.floor(Date.now() / 1000) + 20 * 60);
+  assertDeadlineValid(deadline);
   const recipient = await signer.getAddress();
   const token = new Contract(quote.tokenIn, ERC20_ABI, signer);
   const allowance: bigint = await token.allowance(recipient, ADDRESSES.SWAP_ROUTER_02);

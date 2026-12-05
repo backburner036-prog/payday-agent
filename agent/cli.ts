@@ -14,7 +14,7 @@ import "node:process";
 import { writeFileSync } from "node:fs";
 import { ADDRESSES, SEPOLIA_RPC_URL } from "./addresses.js";
 import { parseAmountEth } from "./amount.js";
-import { getProvider, quoteBestFee } from "./quote.js";
+import { getProvider, quoteBestFeeDetailed, formatQuoteFailures } from "./quote.js";
 import { apiKeyPresent, apiQuote } from "./uniswap-api.js";
 import { runPayday } from "./payday.js";
 import { defaultPlan, splitAmount } from "./plan.js";
@@ -43,9 +43,16 @@ async function cmdQuote(): Promise<void> {
       console.log(`  ${s.bucket.name}: hold ${formatUnits(s.amountIn, 18)} WETH (no swap)`);
       continue;
     }
-    const q = await quoteBestFee(provider, plan.inputToken, s.bucket.targetToken, s.amountIn);
+    // R1: use the detailed quoter so the per-tier failure reasons are
+    // visible here too — the plain wrapper (quoteBestFee) throws them
+    // away, and this command used to print only "NO QUOTE".
+    const detailed = await quoteBestFeeDetailed(provider, plan.inputToken, s.bucket.targetToken, s.amountIn);
+    const q = detailed.quote;
     if (!q) {
-      console.log(`  ${s.bucket.name}: NO QUOTE (no pool/liquidity)`);
+      console.log(
+        `  ${s.bucket.name}: NO QUOTE (no pool/liquidity)` +
+          (detailed.failures.length ? ` — ${formatQuoteFailures(detailed.failures)}` : ""),
+      );
       continue;
     }
     const dec = s.bucket.targetToken.toLowerCase() === ADDRESSES.USDC.toLowerCase() ? 6 : 18;
