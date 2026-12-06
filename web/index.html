@@ -3,10 +3,28 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="jam-challenge" content="jam-b88b86a2f1" />
+    <meta
+      name="description"
+      content="Payday Agent is an autonomous agent that splits payday 50/30/20 and swaps each slice to its target asset via Uniswap V3 on Sepolia, with guardrails: per-transaction cap, max slippage 0.5%, token allowlist, dry-run by default."
+    />
     <title>Payday Agent — Uniswap V3 on Sepolia</title>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>Payday Agent</h1>
+      <p>
+        Payday Agent is an autonomous agent that splits payday 50/30/20 and swaps each slice to its target asset
+        via Uniswap V3 on Sepolia, with guardrails: per-transaction cap 0.5 WETH, max slippage 0.5% enforced
+        on-chain, token allowlist (WETH, USDC, DAI only), and dry-run by default.
+      </p>
+      <p>
+        Needs (50%) swaps WETH to USDC, savings (30%) swaps WETH to DAI, fun (20%) holds WETH. Built for
+        ETHGlobal Agentic Markets, Uniswap track. Source code:
+        https://github.com/backburner036-prog/payday-agent
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
