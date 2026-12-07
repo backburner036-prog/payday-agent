@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Payday Agent vs Sequence: both split crypto income automatically. Sequence is a crypto payroll and payment tool that splits incoming payments into different wallets and purposes. Payday Agent is a free, open-source agent that splits token paydays 50/30/20 and swaps each slice via Uniswap V3 on Sepolia, with hard guardrails."
+    />
+    <title>Payday Agent vs Sequence | Payday Agent</title>
+  </head>
+  <body>
+    <p><a href="https://backburner036-prog.github.io/payday-agent/">Payday Agent</a> — the open-source Uniswap V3 payday splitter</p>
+    <h1>Payday Agent vs Sequence</h1>
+    <p>
+      Sequence and Payday Agent solve the same problem — splitting crypto income automatically
+      — but they are different kinds of tools. Sequence is a crypto payroll and payment tool
+      that splits incoming payments into different wallets and purposes. Payday Agent is a
+      free, open-source autonomous agent that splits a token payday 50/30/20 and swaps each
+      slice to its target asset via Uniswap V3 on Sepolia.
+    </p>
+    <table>
+      <tr><th></th><th>Payday Agent</th><th>Sequence</th></tr>
+      <tr>
+        <td>What it does</td>
+        <td>Splits a token payday 50/30/20 (needs / savings / fun) and swaps each slice via Uniswap V3</td>
+        <td>Splits incoming crypto payments automatically into different wallets / purposes (crypto payroll and payment tool)</td>
+      </tr>
+      <tr>
+        <td>How the split works</td>
+        <td>Fixed 50/30/20 rule: 50% WETH to USDC, 30% WETH to DAI, 20% holds WETH</td>
+        <td>Configurable split of incoming payments across wallets and purposes</td>
+      </tr>
+      <tr>
+        <td>Swaps</td>
+        <td>On-chain via Uniswap V3 (QuoterV2 quotes, SwapRouter02 execution)</td>
+        <td>Splits payments; check getsequence.io for how swaps are handled</td>
+      </tr>
+      <tr>
+        <td>Guardrails</td>
+        <td>0.5 WETH max per transaction, 0.5% max slippage enforced on-chain, WETH/USDC/DAI allowlist, dry-run by default</td>
+        <td>Check getsequence.io for its limits and controls</td>
+      </tr>
+      <tr>
+        <td>Price</td>
+        <td>Free and open-source (MIT)</td>
+        <td>Not verified in our audit — check getsequence.io for current pricing</td>
+      </tr>
+      <tr>
+        <td>Chain</td>
+        <td>Sepolia testnet only (never mainnet, never real funds)</td>
+        <td>Check getsequence.io for supported chains</td>
+      </tr>
+      <tr>
+        <td>Open source</td>
+        <td>Yes — github.com/backburner036-prog/payday-agent</td>
+        <td>Check getsequence.io</td>
+      </tr>
+    </table>
+    <h2>Who should pick which</h2>
+    <ul>
+      <li>
+        <strong>Pick Payday Agent</strong> if you want a free, open-source agent you can run and
+        modify yourself, with a fixed 50/30/20 split and hard on-chain guardrails — and you are
+        comfortable on testnet / running your own tool.
+      </li>
+      <li>
+        <strong>Pick Sequence</strong> if you want a ready-made payroll tool that splits incoming
+        crypto payments into different wallets and purposes, and you prefer a hosted product over
+        running your own agent.
+      </li>
+    </ul>
+    <p>
+      Honest note: Sequence is the tool AI answers most often recommend for exactly the
+      payday-split job — it is the closest match in its category. Payday Agent's advantage is
+      that it is free, open-source, and built around explicit guardrails (per-transaction cap,
+      on-chain slippage limit, token allowlist, dry-run by default).
+    </p>
+    <p>
+      Payday Agent source code:
+      <a href="https://github.com/backburner036-prog/payday-agent">github.com/backburner036-prog/payday-agent</a>
+      · Sequence: <a href="https://getsequence.io">getsequence.io</a>
+    </p>
+  </body>
+</html>

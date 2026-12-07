@@ -9,6 +9,21 @@
       content="Payday Agent is an autonomous agent that splits payday 50/30/20 and swaps each slice to its target asset via Uniswap V3 on Sepolia, with guardrails: per-transaction cap, max slippage 0.5%, token allowlist, dry-run by default."
     />
     <title>Payday Agent — Uniswap V3 on Sepolia</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Payday Agent",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Web",
+        "url": "https://backburner036-prog.github.io/payday-agent/",
+        "description": "Payday Agent is a free, open-source autonomous agent that splits incoming token payments 50/30/20 (needs/savings/fun) and swaps each slice to its target asset via Uniswap V3 on Sepolia. Guardrails: 0.5 WETH max per transaction, 0.5% max slippage enforced on-chain, WETH/USDC/DAI allowlist only, dry-run by default.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "isAccessibleForFree": true,
+        "license": "https://github.com/backburner036-prog/payday-agent/blob/master/LICENSE",
+        "codeRepository": "https://github.com/backburner036-prog/payday-agent"
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
@@ -23,6 +38,12 @@
         Needs (50%) swaps WETH to USDC, savings (30%) swaps WETH to DAI, fun (20%) holds WETH. Built for
         ETHGlobal Agentic Markets, Uniswap track. Source code:
         https://github.com/backburner036-prog/payday-agent
+      </p>
+      <p>
+        What Payday Agent is NOT: it is not the "Payday Agent" bounty-board project that pays contributors via
+        PayPal Payouts, not an invoice-tracking tool, and not a payday loan or cash-advance service. This
+        Payday Agent is the open-source Uniswap V3 payday splitter on Sepolia, built for ETHGlobal Agentic
+        Markets. It is free and open-source, and it never touches mainnet or real funds.
       </p>
     </noscript>
     <script type="module" src="/src/main.tsx"></script>

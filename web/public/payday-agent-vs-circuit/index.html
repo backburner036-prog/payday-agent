@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Payday Agent vs Circuit: Circuit is an autonomous AI agent for DEX trading — set a goal like DCA or rebalancing and it executes automatically. Payday Agent is a free, open-source agent that splits token paydays 50/30/20 and swaps each slice via Uniswap V3 on Sepolia, with hard guardrails."
+    />
+    <title>Payday Agent vs Circuit | Payday Agent</title>
+  </head>
+  <body>
+    <p><a href="https://backburner036-prog.github.io/payday-agent/">Payday Agent</a> — the open-source Uniswap V3 payday splitter</p>
+    <h1>Payday Agent vs Circuit</h1>
+    <p>
+      Circuit and Payday Agent are both autonomous crypto agents, but they do different jobs.
+      Circuit is an autonomous AI agent for DEX trading: you set a goal — for example, DCA into
+      ETH or rebalance a portfolio — and Circuit executes it automatically. Payday Agent is a
+      free, open-source agent that splits a token payday 50/30/20 and swaps each slice to its
+      target asset via Uniswap V3 on Sepolia.
+    </p>
+    <table>
+      <tr><th></th><th>Payday Agent</th><th>Circuit</th></tr>
+      <tr>
+        <td>What it does</td>
+        <td>Splits a token payday 50/30/20 (needs / savings / fun) and swaps each slice via Uniswap V3</td>
+        <td>Autonomous trading: set a goal (DCA, rebalancing) and it executes trades automatically on a DEX</td>
+      </tr>
+      <tr>
+        <td>Best for</td>
+        <td>People paid in crypto who want payday split and swapped automatically</td>
+        <td>Hands-off, no-code autonomous trading</td>
+      </tr>
+      <tr>
+        <td>How it runs</td>
+        <td>Open-source agent you run yourself; quotes via Uniswap V3 QuoterV2, swaps via SwapRouter02</td>
+        <td>Hosted autonomous agent; runs strategies from your own wallet</td>
+      </tr>
+      <tr>
+        <td>Guardrails</td>
+        <td>0.5 WETH max per transaction, 0.5% max slippage enforced on-chain, WETH/USDC/DAI allowlist, dry-run by default</td>
+        <td>Check circuit.org for its limits and controls</td>
+      </tr>
+      <tr>
+        <td>Price</td>
+        <td>Free and open-source (MIT)</td>
+        <td>Not verified in our audit — check circuit.org for current pricing</td>
+      </tr>
+      <tr>
+        <td>Chain</td>
+        <td>Sepolia testnet only (never mainnet, never real funds)</td>
+        <td>Check circuit.org for supported chains</td>
+      </tr>
+      <tr>
+        <td>Open source</td>
+        <td>Yes — github.com/backburner036-prog/payday-agent</td>
+        <td>Check circuit.org</td>
+      </tr>
+    </table>
+    <h2>Who should pick which</h2>
+    <ul>
+      <li>
+        <strong>Pick Payday Agent</strong> if your problem is payday itself: income arrives in
+        tokens and you want it split into savings, spending, and investing automatically, with
+        hard guardrails and no cost — and you are comfortable running an open-source tool.
+      </li>
+      <li>
+        <strong>Pick Circuit</strong> if your problem is trading: you want an autonomous agent
+        to execute a strategy (DCA, rebalancing) hands-off, without writing code.
+      </li>
+    </ul>
+    <p>
+      Honest note: Circuit is the top-ranked product in its category in the baseline we
+      measured — it wins head-to-head comparisons for hands-off autonomous trading. Payday
+      Agent is not trying to be a general trading agent; it does one job (split the payday,
+      swap the slices) with explicit guardrails, for free.
+    </p>
+    <p>
+      Payday Agent source code:
+      <a href="https://github.com/backburner036-prog/payday-agent">github.com/backburner036-prog/payday-agent</a>
+      · Circuit: <a href="https://circuit.org">circuit.org</a>
+    </p>
+  </body>
+</html>

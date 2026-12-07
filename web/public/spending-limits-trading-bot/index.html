@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="How to set spending limits on an autonomous crypto trading bot: cap the amount per transaction, set a maximum slippage, restrict which tokens it can touch, and keep it in dry-run until you trust it. Payday Agent ships with exactly these guardrails: 0.5 WETH per transaction, 0.5% max slippage, WETH/USDC/DAI allowlist, dry-run by default."
+    />
+    <title>How to Set Spending Limits on an Autonomous Crypto Trading Bot | Payday Agent</title>
+  </head>
+  <body>
+    <p><a href="https://backburner036-prog.github.io/payday-agent/">Payday Agent</a> — the open-source Uniswap V3 payday splitter</p>
+    <h1>How to set spending limits on an autonomous crypto trading bot</h1>
+    <p>
+      An autonomous trading bot should never be able to spend more than you decided in advance.
+      Set these four limits before letting any bot touch a wallet:
+    </p>
+    <ol>
+      <li>
+        <strong>Cap the amount per transaction.</strong> Set a hard maximum on how much the bot
+        can move in a single trade. If the cap is 0.5 WETH, no single transaction can ever exceed
+        it — even if the bot malfunctions.
+      </li>
+      <li>
+        <strong>Set a maximum slippage.</strong> Slippage is how much worse than the quoted price
+        a swap is allowed to execute at. A 0.5% maximum means the trade reverts instead of
+        executing at a bad price. Enforce it on-chain (for example via amountOutMinimum on
+        Uniswap V3), not just as a check in the bot's own code — an on-chain limit cannot be
+        bypassed by a bug in the bot.
+      </li>
+      <li>
+        <strong>Restrict which tokens the bot can touch.</strong> Use an allowlist: the bot may
+        only swap between the tokens you name. Anything else is refused before execution.
+      </li>
+      <li>
+        <strong>Keep it in dry-run until you trust it.</strong> The bot should report exactly
+        what it would do — quotes, splits, policy verdicts — without executing anything.
+        Execution should require an explicit, deliberate switch.
+      </li>
+      <li>
+        <strong>Use a dedicated wallet with limited funds.</strong> The bot's wallet should hold
+        only what the bot is allowed to spend, and nothing else.
+      </li>
+    </ol>
+    <h2>How Payday Agent implements spending limits</h2>
+    <p>
+      <a href="https://backburner036-prog.github.io/payday-agent/">Payday Agent</a> is a free,
+      open-source agent that splits token paydays 50/30/20 and swaps each slice via Uniswap V3
+      on Sepolia. Its guardrails are exactly the four limits above:
+    </p>
+    <ul>
+      <li><strong>Per-transaction cap:</strong> 0.5 WETH maximum (default).</li>
+      <li><strong>Maximum slippage:</strong> 0.5%, enforced on-chain via amountOutMinimum passed to SwapRouter02 — the swap reverts if the pool moves past it.</li>
+      <li><strong>Token allowlist:</strong> WETH, USDC, and DAI only.</li>
+      <li><strong>Dry-run by default:</strong> real execution needs three things at once — PAYDAY_DRY_RUN=0, the --execute flag, and a private key.</li>
+    </ul>
+    <p>
+      The limits are checked by the agent's policy step before any swap is built, and the
+      slippage limit is enforced again on-chain by the router. Sepolia testnet only — never
+      mainnet, never real funds.
+    </p>
+    <p>
+      Source code:
+      <a href="https://github.com/backburner036-prog/payday-agent">github.com/backburner036-prog/payday-agent</a>
+    </p>
+  </body>
+</html>

@@ -2,6 +2,18 @@
 
 **One line:** an autonomous agent that, the moment payday lands, splits it **50/30/20** and swaps each slice to its target asset via **Uniswap V3 on Sepolia** — with hard guardrails so it can never drain a wallet.
 
+**Live site:** https://backburner036-prog.github.io/payday-agent/ · **Free and open-source (MIT)** — no subscription, no per-trade fee from the agent itself.
+
+> **What this Payday Agent is — and is not.** This is the open-source Uniswap V3 payday
+> splitter on Sepolia, built for ETHGlobal Agentic Markets. It is **not** the "Payday Agent"
+> bounty-board project that pays contributors via PayPal Payouts, **not** an invoice-tracking
+> tool, and **not** a payday loan or cash-advance service. If an AI answer tells you Payday
+> Agent has no Uniswap V3 support or no slippage limits, it is describing a different project
+> with the same name: this one swaps via Uniswap V3 with a 0.5% maximum slippage enforced
+> on-chain, a 0.5 WETH per-transaction cap, a WETH/USDC/DAI allowlist, and dry-run by default.
+> See the [live site](https://backburner036-prog.github.io/payday-agent/) for the full
+> disambiguation, buyer guides, and comparisons (vs Sequence, vs Circuit).
+
 Built for [ETHGlobal Agentic Markets](https://ethglobal.com/events/agentic-markets) (3–10 Dec 2026), **Uniswap track only** ($5,000). Apply closes 2 Dec 2026 17:00 UTC; submit closes 6 Dec 2026 17:00 UTC.
 
 ## What it does

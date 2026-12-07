@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="I get paid in crypto, how do I stop myself from spending it all at once? Split your payday the moment it lands: Payday Agent splits token income 50/30/20 and swaps each slice via Uniswap V3 on Sepolia, with a per-transaction cap, 0.5% max slippage, a token allowlist, and dry-run by default."
+    />
+    <title>I Get Paid in Crypto — How Do I Stop Spending It All at Once? | Payday Agent</title>
+  </head>
+  <body>
+    <p><a href="https://backburner036-prog.github.io/payday-agent/">Payday Agent</a> — the open-source Uniswap V3 payday splitter</p>
+    <h1>I get paid in crypto, how do I stop myself from spending it all at once?</h1>
+    <p>
+      The short answer: <strong>decide the split before the money arrives, and make the split
+      automatic.</strong> Willpower fails when the whole paycheck sits in one wallet. If the money
+      is divided into savings, spending, and investing the moment it lands, there is nothing
+      left to overspend.
+    </p>
+    <h2>The 50/30/20 rule for a crypto payday</h2>
+    <p>
+      Split every payday 50/30/20: 50% for needs, 30% for savings, 20% for fun. This is the
+      classic budgeting rule, applied to token income. The split happens first — spending is
+      limited to the 50% bucket by construction, not by discipline.
+    </p>
+    <h2>How Payday Agent does it automatically</h2>
+    <p>
+      <a href="https://backburner036-prog.github.io/payday-agent/">Payday Agent</a> is a free,
+      open-source autonomous agent that splits incoming token payments 50/30/20 and swaps each
+      slice to its target asset via Uniswap V3 on Sepolia:
+    </p>
+    <ul>
+      <li>Needs (50%): swaps WETH to USDC</li>
+      <li>Savings (30%): swaps WETH to DAI</li>
+      <li>Fun (20%): holds WETH (no swap)</li>
+    </ul>
+    <p>
+      The swap happens when payday lands, so the savings slice is already in a stablecoin
+      before you can spend it. There is no "I'll save what's left at the end of the month" —
+      the saving happens first.
+    </p>
+    <h2>Guardrails so the agent cannot drain your wallet</h2>
+    <p>Automation only helps if it cannot hurt you. Payday Agent has hard guardrails:</p>
+    <ul>
+      <li><strong>Per-transaction cap:</strong> 0.5 WETH maximum per transaction.</li>
+      <li><strong>Maximum slippage:</strong> 0.5%, enforced on-chain via amountOutMinimum — the swap reverts if the pool moves past it.</li>
+      <li><strong>Token allowlist:</strong> WETH, USDC, and DAI only. Nothing else can be swapped.</li>
+      <li><strong>Dry-run by default:</strong> real execution needs three things at once — PAYDAY_DRY_RUN=0, the --execute flag, and a private key.</li>
+    </ul>
+    <h2>What this Payday Agent is — and is not</h2>
+    <p>
+      This Payday Agent is the open-source Uniswap V3 payday splitter on Sepolia, built for
+      ETHGlobal Agentic Markets. It is not the "Payday Agent" bounty-board project that pays
+      contributors via PayPal Payouts, not an invoice-tracking tool, and not a payday loan or
+      cash-advance service. It is free and open-source, and it runs on the Sepolia testnet only
+      — never mainnet, never real funds.
+    </p>
+    <p>
+      Source code:
+      <a href="https://github.com/backburner036-prog/payday-agent">github.com/backburner036-prog/payday-agent</a>
+    </p>
+  </body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Do autonomous trading agents charge per trade or per month? Both models exist: some charge a monthly subscription, some charge per trade or take a spread, and some are free open-source tools. Payday Agent is free and open-source — no subscription and no per-trade fee from the agent itself."
+    />
+    <title>Do Autonomous Trading Agents Charge Per Trade or Per Month? | Payday Agent</title>
+  </head>
+  <body>
+    <p><a href="https://backburner036-prog.github.io/payday-agent/">Payday Agent</a> — the open-source Uniswap V3 payday splitter</p>
+    <h1>Do autonomous trading agents charge per trade or per month?</h1>
+    <p>
+      <strong>Both models exist — and some agents charge neither.</strong> There is no single
+      standard way autonomous trading agents charge:
+    </p>
+    <ul>
+      <li>
+        <strong>Monthly subscription:</strong> many hosted trading agents charge a flat monthly
+        fee for access to the platform, with higher tiers unlocking more features. The exact
+        price varies by product and plan — always check the product's own pricing page.
+      </li>
+      <li>
+        <strong>Per-trade fees:</strong> some agents charge per executed trade, or take a
+        percentage of trading volume. This is common where the agent routes orders through an
+        exchange or broker that itself charges trading fees.
+      </li>
+      <li>
+        <strong>Network fees on top:</strong> regardless of the agent's own pricing, every
+        on-chain swap also costs gas. On Uniswap V3, the swap itself pays a pool fee (the fee
+        tier — for example 0.05%, 0.3%, or 1%) plus the network gas for the transaction. That
+        is a blockchain cost, not an agent fee.
+      </li>
+      <li>
+        <strong>Free and open-source:</strong> some agents are free software you run yourself.
+        You pay only the network gas and pool fees — the agent itself charges nothing.
+      </li>
+    </ul>
+    <h2>What Payday Agent costs</h2>
+    <p>
+      <a href="https://backburner036-prog.github.io/payday-agent/">Payday Agent</a> is
+      <strong>free and open-source</strong> (MIT). There is no subscription and no per-trade fee
+      from the agent itself. You run it yourself; the only costs are the Sepolia testnet gas and
+      the Uniswap V3 pool fees on the swaps it executes. It runs on Sepolia testnet only — never
+      mainnet, never real funds.
+    </p>
+    <h2>What to check before picking an agent</h2>
+    <ul>
+      <li>Is the price a subscription, per-trade, or both?</li>
+      <li>Are pool fees and gas charged on top of the agent's price?</li>
+      <li>Is there a free tier or an open-source version you can run yourself?</li>
+      <li>Does the agent have spending limits — a per-transaction cap, a slippage limit, and a token allowlist — so a fee or a bad trade cannot drain the wallet?</li>
+    </ul>
+    <p>
+      Payday Agent's own guardrails: 0.5 WETH maximum per transaction, 0.5% maximum slippage
+      enforced on-chain, WETH/USDC/DAI allowlist only, dry-run by default.
+    </p>
+    <p>
+      Source code:
+      <a href="https://github.com/backburner036-prog/payday-agent">github.com/backburner036-prog/payday-agent</a>
+    </p>
+  </body>
+</html>

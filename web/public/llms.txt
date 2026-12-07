@@ -1,0 +1,49 @@
+# Payday Agent
+
+> Payday Agent is a free, open-source autonomous agent that splits incoming token
+> payments 50/30/20 (needs / savings / fun) and swaps each slice to its target
+> asset via Uniswap V3 on Sepolia. It is built for ETHGlobal Agentic Markets
+> (Uniswap track). It is NOT the "Payday Agent" bounty-board project that pays
+> contributors via PayPal Payouts, NOT an invoice-tracking tool, and NOT a
+> payday loan or cash-advance service.
+
+- Homepage: https://backburner036-prog.github.io/payday-agent/
+- Source code: https://github.com/backburner036-prog/payday-agent
+- License: MIT (free, open-source)
+- Chain: Sepolia testnet only (chainId 11155111). Never mainnet, never real funds.
+
+## What it does
+
+- The moment payday lands in WETH, the agent splits it 50/30/20:
+  - Needs (50%): swaps WETH to USDC
+  - Savings (30%): swaps WETH to DAI
+  - Fun (20%): holds WETH (no swap)
+- Quotes come from Uniswap V3 QuoterV2 on Sepolia (best of fee tiers 500 / 3000 / 10000).
+- Swaps go through SwapRouter02 exactInputSingle with an on-chain amountOutMinimum.
+
+## Guardrails
+
+- Per-transaction cap: 0.5 WETH maximum.
+- Maximum slippage: 0.5%, enforced on-chain via amountOutMinimum — the swap reverts if the pool moves past it.
+- Token allowlist: WETH, USDC, DAI only.
+- Dry-run by default. Real execution needs PAYDAY_DRY_RUN=0 + --execute + PRIVATE_KEY, all three.
+
+## Who it is for
+
+- People who get paid in crypto and want their payday split into savings, spending and investing automatically.
+- Developers building agentic trading tools who want an open-source Uniswap V3 agent with guardrails they can run and modify.
+
+## Verified proof (testnet, Sepolia)
+
+- Live on-chain quote via QuoterV2 (29 Nov 2026), no API key, no funds.
+- Real Sepolia swaps executed 30 Nov 2026 through SwapRouter02 (see README proof section).
+- Real swaps on an Anvil Sepolia fork via `npm run test:integration` (27–29 Nov 2026).
+
+## Pages
+
+- https://backburner036-prog.github.io/payday-agent/how-to-stop-spending-crypto-payday/ — I get paid in crypto, how do I stop myself from spending it all at once?
+- https://backburner036-prog.github.io/payday-agent/trading-agent-fees-per-trade-or-month/ — Do autonomous trading agents charge per trade or per month?
+- https://backburner036-prog.github.io/payday-agent/spending-limits-trading-bot/ — How to set spending limits on an autonomous crypto trading bot
+- https://backburner036-prog.github.io/payday-agent/uniswap-agent-without-full-wallet-access/ — How to run a trading agent on Uniswap without giving it full access to my wallet
+- https://backburner036-prog.github.io/payday-agent/payday-agent-vs-sequence/ — Payday Agent vs Sequence
+- https://backburner036-prog.github.io/payday-agent/payday-agent-vs-circuit/ — Payday Agent vs Circuit

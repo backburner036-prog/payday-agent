@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="How to run a trading agent on Uniswap without giving it full access to your wallet: use a dedicated wallet with limited funds, a per-transaction cap, a maximum slippage enforced on-chain, a token allowlist, and dry-run by default. Payday Agent is built exactly this way."
+    />
+    <title>How to Run a Trading Agent on Uniswap Without Giving It Full Access to My Wallet | Payday Agent</title>
+  </head>
+  <body>
+    <p><a href="https://backburner036-prog.github.io/payday-agent/">Payday Agent</a> — the open-source Uniswap V3 payday splitter</p>
+    <h1>How to run a trading agent on Uniswap without giving it full access to my wallet</h1>
+    <p>
+      <strong>Never give a trading agent your main wallet.</strong> The safe setup is: a
+      dedicated wallet that holds only what the agent is allowed to spend, plus hard limits the
+      agent cannot override.
+    </p>
+    <ol>
+      <li>
+        <strong>Use a dedicated wallet.</strong> Create a separate wallet just for the agent.
+        Fund it only with the amount the agent is allowed to work with. Your savings and your
+        main holdings stay in a different wallet the agent never touches.
+      </li>
+      <li>
+        <strong>Cap the amount per transaction.</strong> Set a hard maximum per trade (for
+        example 0.5 WETH). Even if the agent malfunctions, a single transaction cannot move
+        more than the cap.
+      </li>
+      <li>
+        <strong>Limit slippage on-chain.</strong> Set a maximum slippage (for example 0.5%)
+        enforced on-chain via amountOutMinimum on Uniswap V3's SwapRouter02. If the pool price
+        moves past the limit, the swap reverts instead of executing at a bad price.
+      </li>
+      <li>
+        <strong>Allowlist the tokens.</strong> The agent may only swap between the tokens you
+        name (for example WETH, USDC, and DAI). Anything else is refused.
+      </li>
+      <li>
+        <strong>Keep it in dry-run first.</strong> The agent should report what it would do —
+        quotes, splits, policy verdicts — without executing anything. Only enable execution
+        deliberately, after you have read the dry-run reports.
+      </li>
+      <li>
+        <strong>Approve only what the router needs, and revoke the rest.</strong> Token
+        approvals let a contract move your tokens. Approve the minimum amount the agent needs,
+        and regularly check and revoke approvals you no longer use.
+      </li>
+    </ol>
+    <h2>How Payday Agent is built this way</h2>
+    <p>
+      <a href="https://backburner036-prog.github.io/payday-agent/">Payday Agent</a> is a free,
+      open-source agent that splits token paydays 50/30/20 and swaps each slice via Uniswap V3
+      on Sepolia. It is designed so that full wallet access is never needed:
+    </p>
+    <ul>
+      <li><strong>Per-transaction cap:</strong> 0.5 WETH maximum (default).</li>
+      <li><strong>Maximum slippage:</strong> 0.5%, enforced on-chain via amountOutMinimum — the swap reverts if the pool moves past it.</li>
+      <li><strong>Token allowlist:</strong> WETH, USDC, and DAI only.</li>
+      <li><strong>Dry-run by default:</strong> real execution needs three things at once — PAYDAY_DRY_RUN=0, the --execute flag, and a private key.</li>
+      <li><strong>Testnet only:</strong> it runs on Sepolia testnet, never mainnet, never real funds.</li>
+    </ul>
+    <p>
+      The agent quotes via Uniswap V3 QuoterV2 (a free read-only call, no funds involved) and
+      only swaps through SwapRouter02 exactInputSingle when execution is explicitly enabled.
+    </p>
+    <p>
+      Source code:
+      <a href="https://github.com/backburner036-prog/payday-agent">github.com/backburner036-prog/payday-agent</a>
+    </p>
+  </body>
+</html>
