@@ -2,7 +2,7 @@
   "name": "payday-agent",
   "version": "0.1.0",
   "private": true,
-  "description": "Payday Agent — autonomous agent that splits payday 50/30/20 and swaps each slice to a target asset via Uniswap V3 on Sepolia, with safety guardrails.",
+  "description": "Payday Agent \u2014 autonomous agent that splits payday 50/30/20 and swaps each slice to a target asset via Uniswap V3 on Sepolia, with safety guardrails.",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -23,6 +23,12 @@
     "@types/node": "^22.0.0",
     "tsx": "^4.19.0",
     "typescript": "^5.6.0",
-    "vitest": "^2.1.0"
+    "vitest": "^3.2.7"
+  },
+  "overrides": {
+    "tinypool": "^2.1.0",
+    "serialize-javascript": "^7.0.0",
+    "tmp": "^0.2.5",
+    "ws": "^8.18.0"
   }
 }
