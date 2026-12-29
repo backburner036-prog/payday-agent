@@ -143,3 +143,14 @@ README.md  FEEDBACK.md  AI_USAGE.md  LICENSE  PLAN.md
 - [x] `AI_USAGE.md` + reuse disclosure
 - [x] `npm test` green + integration green on Anvil fork
 - [ ] Sepolia tx hash (stretch — needs testnet funds) OR on-chain quote + dry-run log (have this)
+
+
+## Web research integration
+
+Payday Agent can extract web pages as clean Markdown through [Webclaw](https://webclaw.io):
+
+```bash
+WEBCLAW_API_KEY=... python integrations/webclaw.py https://example.com
+```
+
+[![Powered by Webclaw](https://webclaw.io/badges/powered-by-webclaw-dark.svg)](https://webclaw.io)
