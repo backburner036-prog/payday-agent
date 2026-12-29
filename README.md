@@ -1,5 +1,7 @@
 # Payday Agent — ETHGlobal Agentic Markets (Uniswap track)
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Deploy to GitHub Pages](https://github.com/backburner036-prog/payday-agent/actions/workflows/pages.yml/badge.svg)](https://github.com/backburner036-prog/payday-agent/actions/workflows/pages.yml)
+
 **One line:** an autonomous agent that, the moment payday lands, splits it **50/30/20** and swaps each slice to its target asset via **Uniswap V3 on Sepolia** — with hard guardrails so it can never drain a wallet.
 
 **Live site:** https://backburner036-prog.github.io/payday-agent/ · **Free and open-source (MIT)** — no subscription, no per-trade fee from the agent itself.
