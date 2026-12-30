@@ -1,9 +1,5 @@
 # Changelog
 
-## Unreleased
-
-- Sentry error monitoring and PostHog web analytics (no session replay) added to the live demo.
-
 All notable changes to this project are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
@@ -11,6 +7,8 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Sentry error monitoring and PostHog web analytics (no session replay)
+  added to the live demo.
 - `AGENTS.md` (instructions for AI agents and bots, including the money
   safety rules), `FAQ.md`, and this changelog; README now links all
   three under Docs.
