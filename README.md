@@ -3,6 +3,8 @@
 ![Banner](docs/banner.webp)
 
 Built by AKAS — Aksara Labs (https://aksaralabs.xyz).
+**Docs:** [FAQ](FAQ.md) · [AGENTS.md](AGENTS.md) · [CHANGELOG](CHANGELOG.md)
+
 
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-blue.svg)](https://www.typescriptlang.org) [![CI](https://github.com/backburner036-prog/payday-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/backburner036-prog/payday-agent/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Deploy to GitHub Pages](https://github.com/backburner036-prog/payday-agent/actions/workflows/pages.yml/badge.svg)](https://github.com/backburner036-prog/payday-agent/actions/workflows/pages.yml)
