@@ -31,3 +31,9 @@ Sepolia described above.
 **What licence?**
 MIT. Free and open-source, no subscription and no per-trade fee from the
 agent itself (network gas and pool fees still apply on-chain).
+
+**Does the demo page track visitors?**
+The live demo loads Sentry (error reporting) and PostHog (page-view
+analytics, session recording disabled, autocapture off) so breakage and
+real usage are visible. No wallet keys or form data are collected; the
+agent itself stays dry-run/testnet by default.
