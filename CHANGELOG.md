@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Sentry error monitoring and PostHog web analytics (no session replay) added to the live demo.
+
 All notable changes to this project are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
