@@ -161,3 +161,5 @@ WEBCLAW_API_KEY=... python integrations/webclaw.py https://example.com
 ```
 
 [![Powered by Webclaw](https://webclaw.io/badges/powered-by-webclaw-dark.svg)](https://webclaw.io)
+
+**Docs:** [Troubleshooting](docs/TROUBLESHOOTING.md)
