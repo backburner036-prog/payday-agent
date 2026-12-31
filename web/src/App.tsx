@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 type Slice = {
   bucket: string;
   amountIn: string;
-  targetToken: string;
+  targetAddress: string;
   targetSymbol: string;
   isHold: boolean;
   quote: { amountOut: string; amountOutHuman: string; fee: number; gasEstimate: string; source: string } | null;

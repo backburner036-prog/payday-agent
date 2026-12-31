@@ -1,7 +1,7 @@
 {
   "chainId": 11155111,
   "rpcUrl": "https://ethereum-sepolia-rpc.publicnode.com",
-  "inputToken": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+  "inputAddress": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
   "amountInTotal": "100000000000000000",
   "amountInTotalHuman": "0.1 WETH",
   "dryRun": true,
@@ -10,12 +10,12 @@
     {
       "bucket": "needs",
       "amountIn": "50000000000000000",
-      "targetToken": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+      "targetAddress": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
       "targetSymbol": "USDC",
       "isHold": false,
       "quote": {
-        "tokenIn": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
-        "tokenOut": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+        "addressIn": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+        "addressOut": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
         "amountIn": "50000000000000000",
         "amountOut": "3731596754",
         "fee": 500,
@@ -28,8 +28,8 @@
       },
       "execution": {
         "dryRun": true,
-        "tokenIn": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
-        "tokenOut": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+        "addressIn": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+        "addressOut": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
         "amountIn": "50000000000000000",
         "amountOut": "3731596754",
         "amountOutMinimum": "3712938770",
@@ -41,12 +41,12 @@
     {
       "bucket": "savings",
       "amountIn": "30000000000000000",
-      "targetToken": "0x68194a729C2450ad26072b3D33ADaCbcef39D574",
+      "targetAddress": "0x68194a729C2450ad26072b3D33ADaCbcef39D574",
       "targetSymbol": "DAI",
       "isHold": false,
       "quote": {
-        "tokenIn": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
-        "tokenOut": "0x68194a729C2450ad26072b3D33ADaCbcef39D574",
+        "addressIn": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+        "addressOut": "0x68194a729C2450ad26072b3D33ADaCbcef39D574",
         "amountIn": "30000000000000000",
         "amountOut": "4663771906285388535122",
         "fee": 3000,
@@ -59,8 +59,8 @@
       },
       "execution": {
         "dryRun": true,
-        "tokenIn": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
-        "tokenOut": "0x68194a729C2450ad26072b3D33ADaCbcef39D574",
+        "addressIn": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+        "addressOut": "0x68194a729C2450ad26072b3D33ADaCbcef39D574",
         "amountIn": "30000000000000000",
         "amountOut": "4663771906285388535122",
         "amountOutMinimum": "4640453046753961592446",
@@ -72,7 +72,7 @@
     {
       "bucket": "fun",
       "amountIn": "20000000000000000",
-      "targetToken": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+      "targetAddress": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
       "targetSymbol": "WETH",
       "isHold": true,
       "quote": null,
