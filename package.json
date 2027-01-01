@@ -10,8 +10,8 @@
     "dev": "tsx agent/cli.ts",
     "payday": "tsx agent/cli.ts payday",
     "quote": "tsx agent/cli.ts quote",
-    "test": "vitest run test/unit.test.ts test/payday-report.test.ts",
-    "test:coverage": "vitest run test/unit.test.ts test/payday-report.test.ts --coverage",
+    "test": "vitest run test/unit.test.ts test/payday-report.test.ts test/coverage-edges.test.ts test/quote-executor-mocked.test.ts test/payday-live-mocked.test.ts test/cli.test.ts",
+    "test:coverage": "vitest run test/unit.test.ts test/payday-report.test.ts test/coverage-edges.test.ts test/quote-executor-mocked.test.ts test/payday-live-mocked.test.ts test/cli.test.ts --coverage",
     "test:integration": "RUN_INTEGRATION=1 vitest run test/integration.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
